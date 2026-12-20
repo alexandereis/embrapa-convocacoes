@@ -85,6 +85,58 @@ def _scale_series(series, target):
     return out
 
 
+def _preencher_semanas(series):
+    """Poe as semanas ISO sem convocacao na serie, com valor zero.
+
+    A serie semanal so tinha as semanas COM convocacao: a semana vazia sumia,
+    o eixo do tempo encolhia e o ritmo parecia mais constante do que foi.
+    """
+    if not series:
+        return []
+    por_rotulo = {x["label"]: x["value"] for x in series}
+    rotulos = sorted(por_rotulo)
+    cur = datetime.strptime(rotulos[0] + "-1", "%G-W%V-%u").date()
+    fim = datetime.strptime(rotulos[-1] + "-1", "%G-W%V-%u").date()
+    out = []
+    while cur <= fim:
+        y, w, _ = cur.isocalendar()
+        rot = f"{y}-W{w:02d}"
+        out.append({"label": rot, "value": por_rotulo.get(rot, 0)})
+        cur += timedelta(days=7)
+    return out
+
+
+def _vagas_opcao(o):
+    """Situacao das vagas de UMA opcao.
+
+    Ocupa vaga quem esta Contratado ou Aceitou (a contratar), ate o limite de
+    vagas da opcao: o excedente de uma opcao (ha opcao com 4 contratados para 3
+    vagas) nao preenche vaga de outra. Convocado que ainda nao respondeu pode
+    desistir -- a vaga continua faltando, so que ja "em chamada".
+    """
+    vagas = o.get("vagas", 0) or 0
+    seguros = o.get("contratados", 0) + o.get("em_contratacao", 0)
+    ocupadas = min(vagas, seguros)
+    faltam = vagas - ocupadas
+    return {"ocupadas": ocupadas, "faltam": faltam,
+            "em_chamada": min(faltam, o.get("aguardando", 0)),
+            "excedente": max(0, seguros - vagas)}
+
+
+def _resumo_vagas(opcoes):
+    """Soma por cargo da situacao das vagas, respeitando o limite por opcao."""
+    r = defaultdict(lambda: {"ocupadas": 0, "faltam": 0, "em_chamada": 0,
+                             "opcoes_com_vaga": 0})
+    for o in opcoes:
+        v = _vagas_opcao(o)
+        c = r[o.get("cargo", "")]
+        c["ocupadas"] += v["ocupadas"]
+        c["faltam"] += v["faltam"]
+        c["em_chamada"] += v["em_chamada"]
+        c["opcoes_com_vaga"] += 1 if v["faltam"] else 0
+    return dict(r)
+
+
 def _moving_avg(values, window):
     out = []
     for i in range(len(values)):
@@ -113,17 +165,34 @@ def build(raw):
         c["contratados"] += o["contratados"]
         c["convocados"] += o["convocados"]
         c["desistencias"] += o["desistencias"]
+    vagas_cargo = _resumo_vagas(opcoes)
+    aceitaram = defaultdict(int)
+    aguardando = defaultdict(int)
+    for o in opcoes:
+        aceitaram[o["cargo"]] += o["em_contratacao"]
+        aguardando[o["cargo"]] += o["aguardando"]
     por_cargo = []
     for cargo, v in cg.items():
         total = v["total"] or 1
+        vc = vagas_cargo.get(cargo, {})
         por_cargo.append({
-            "cargo": cargo, "total": v["total"], "em_contratacao": v["em_contratacao"],
+            "cargo": cargo, "total": v["total"],
+            # em_contratacao = aceitou + convocado sem resposta (todo mundo que
+            # esta no meio do caminho). Mantido para quem ja le o arquivo.
+            "em_contratacao": v["em_contratacao"],
+            "aceitaram": aceitaram[cargo], "aguardando": aguardando[cargo],
             "contratados": v["contratados"],
             # % efetivamente contratado (fato consolidado)
             "pct_contratado": round(v["contratados"] / total * 100, 2),
-            # % preenchido = contratados + em andamento (mesma leitura do controle de referencia)
-            "pct_preenchido": round((v["contratados"] + v["em_contratacao"]) / total * 100, 2),
-            "vagas_abertas": max(0, v["total"] - v["contratados"] - v["em_contratacao"]),
+            # Vaga ocupada = Contratado ou Aceitou, limitado as vagas de cada
+            # opcao (ver _vagas_opcao). Antes somava o cargo inteiro sem esse
+            # limite e contava o convocado sem resposta como vaga ocupada:
+            # dava 67 vagas em aberto quando faltavam 71.
+            "ocupadas": vc.get("ocupadas", 0),
+            "pct_preenchido": round(vc.get("ocupadas", 0) / total * 100, 2),
+            "vagas_abertas": vc.get("faltam", 0),
+            "em_chamada": vc.get("em_chamada", 0),
+            "opcoes_com_vaga": vc.get("opcoes_com_vaga", 0),
         })
     por_cargo.sort(key=lambda x: _ordem_cargo(x["cargo"]))
 
@@ -154,7 +223,8 @@ def build(raw):
     weekly = defaultdict(int)
     for ds in conv_dates:
         weekly[_iso_week(ds)] += 1
-    weekly_series = [{"label": k, "value": weekly[k]} for k in sorted(weekly)]
+    weekly_series = _preencher_semanas(
+        [{"label": k, "value": weekly[k]} for k in sorted(weekly)])
 
     contr_dates = sorted(c["date"] for c in raw.contratacoes if c.get("date"))
     monthly = defaultdict(int)
@@ -290,6 +360,10 @@ def build(raw):
         "media_diaria_mm10": media_diaria,
         "avg_days_convocado_to_aceitou": ex.get("avg_days_convocado_to_aceitou", None),
         "vagas_edital": total_vagas,
+        "vagas_ocupadas": sum(c["ocupadas"] for c in por_cargo),
+        "vagas_abertas": sum(c["vagas_abertas"] for c in por_cargo),
+        "vagas_em_chamada": sum(c["em_chamada"] for c in por_cargo),
+        "opcoes_com_vaga": sum(c["opcoes_com_vaga"] for c in por_cargo),
         "fonte_ultima_mudanca": ex.get("fonte_ultima_mudanca"),
     }
 
@@ -305,7 +379,7 @@ def build(raw):
             "monthly_contratados": {"contratados": monthly_contr},
         },
         "velocity": velocity,
-        "opcoes": opcoes,
+        "opcoes": [{**o, **_vagas_opcao(o)} for o in opcoes],
         "por_cota": por_cota,
         "por_estado": geo.por_estado(pessoas)[0],
         "mudancas": ex.get("changes", []),

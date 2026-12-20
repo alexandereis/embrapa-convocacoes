@@ -3,6 +3,7 @@
 import os
 import sys
 import unittest
+from datetime import datetime
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -138,8 +139,12 @@ class TestBuildUsaAContaPorOpcao(unittest.TestCase):
     def test_semana_vazia_entra_no_grafico(self):
         d = transform.build(self.raw)
         sem = d["cumulative"]["weekly"]["convocado"]
-        self.assertEqual(len(sem), 4)          # W41..W44, com W42 e W43 zeradas
+        # W41..W44 com W42 e W43 zeradas; depois, zeros ate a semana de hoje
+        self.assertEqual([x["label"] for x in sem][:4],
+                         ["2026-W41", "2026-W42", "2026-W43", "2026-W44"])
         self.assertEqual([x["value"] for x in sem][1:3], [0, 0])
+        y, w, _ = datetime.now(transform._BR).date().isocalendar()
+        self.assertEqual(sem[-1]["label"], f"{y}-W{w:02d}")
 
 
 class TestSemanasSemConvocacao(unittest.TestCase):
@@ -161,6 +166,21 @@ class TestSemanasSemConvocacao(unittest.TestCase):
 
     def test_serie_vazia(self):
         self.assertEqual(transform._preencher_semanas([]), [])
+
+    def test_vai_ate_a_semana_de_hoje(self):
+        # fonte parada: as semanas sem chamada ate hoje tambem aparecem,
+        # senao o grafico termina na ultima semana ativa e esconde a parada
+        from datetime import date
+        serie = [{"label": "2026-W49", "value": 5}]
+        self.assertEqual(transform._preencher_semanas(serie, ate=date(2026, 12, 20)),
+                         [{"label": "2026-W49", "value": 5},
+                          {"label": "2026-W50", "value": 0},
+                          {"label": "2026-W51", "value": 0}])
+
+    def test_hoje_antes_do_fim_nao_corta_a_serie(self):
+        from datetime import date
+        serie = [{"label": "2026-W49", "value": 5}, {"label": "2026-W50", "value": 3}]
+        self.assertEqual(len(transform._preencher_semanas(serie, ate=date(2026, 12, 1))), 2)
 
 
 if __name__ == "__main__":

@@ -85,11 +85,13 @@ def _scale_series(series, target):
     return out
 
 
-def _preencher_semanas(series):
+def _preencher_semanas(series, ate=None):
     """Poe as semanas ISO sem convocacao na serie, com valor zero.
 
     A serie semanal so tinha as semanas COM convocacao: a semana vazia sumia,
     o eixo do tempo encolhia e o ritmo parecia mais constante do que foi.
+    `ate` (data de hoje) estende a serie ate a semana corrente, para uma fonte
+    parada aparecer como semanas zeradas em vez de o grafico parar antes.
     """
     if not series:
         return []
@@ -97,6 +99,8 @@ def _preencher_semanas(series):
     rotulos = sorted(por_rotulo)
     cur = datetime.strptime(rotulos[0] + "-1", "%G-W%V-%u").date()
     fim = datetime.strptime(rotulos[-1] + "-1", "%G-W%V-%u").date()
+    if ate is not None:
+        fim = max(fim, ate - timedelta(days=ate.isoweekday() - 1))
     out = []
     while cur <= fim:
         y, w, _ = cur.isocalendar()
@@ -224,7 +228,8 @@ def build(raw):
     for ds in conv_dates:
         weekly[_iso_week(ds)] += 1
     weekly_series = _preencher_semanas(
-        [{"label": k, "value": weekly[k]} for k in sorted(weekly)])
+        [{"label": k, "value": weekly[k]} for k in sorted(weekly)],
+        ate=datetime.now(_BR).date())
 
     contr_dates = sorted(c["date"] for c in raw.contratacoes if c.get("date"))
     monthly = defaultdict(int)

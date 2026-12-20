@@ -54,6 +54,7 @@ button{font:inherit;color:inherit}
 .topbar{position:sticky;top:0;z-index:50;background:rgba(12,19,15,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 .topbar-in{display:flex;align-items:center;gap:16px;height:60px}
 .brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.01em;text-decoration:none}
+.brand>span{white-space:nowrap}
 .brand small{display:block;font-family:var(--sans);font-weight:500;font-size:11.5px;color:var(--text-dim);letter-spacing:0;margin-top:-1px}
 .logo-img{height:28px;width:auto;display:block;mix-blend-mode:screen}
 .logo{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--v-contr);color:#04210f;font-weight:800}
@@ -64,6 +65,7 @@ button{font:inherit;color:inherit}
 .seal[data-state=ok] .dot{animation:pulse 2.4s infinite}
 @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,193,123,.45)}70%{box-shadow:0 0 0 8px rgba(76,193,123,0)}100%{box-shadow:0 0 0 0 rgba(76,193,123,0)}}
 .seal b{color:var(--text);font-weight:600}
+@media (max-width:359px){.seal .verbo{display:none}}
 
 .tabs{position:sticky;top:60px;z-index:40;background:rgba(12,19,15,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
@@ -203,6 +205,7 @@ button{font:inherit;color:inherit}
 .selct{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);padding:10px 12px;color:var(--text);
   font-size:14px;cursor:pointer;outline:none;max-width:100%}
 .selct:focus{border-color:var(--leaf)}
+.sortsel{display:none}
 .btn{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-md);
   padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text)}
 .btn:hover{border-color:var(--leaf)}
@@ -230,7 +233,7 @@ tbody tr:last-child td{border-bottom:none}
 .star[aria-pressed=true]{color:var(--grain)}
 .star svg{width:17px;height:17px}
 .tcount{font-size:13px;color:var(--text-faint);margin-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
-.pager{display:flex;gap:6px;align-items:center}
+.pager{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .pager button{background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--text)}
 .pager button:disabled{opacity:.4;cursor:default}
 .pager span{font-size:13px;color:var(--text-dim);padding:0 6px}
@@ -328,10 +331,13 @@ footer .fl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-c
 @media(max-width:860px){
   .wrap{padding:0 16px}
   .lead{grid-template-columns:1fr;padding-top:26px}
-  .g-2{grid-template-columns:1fr}
+  .g-2{grid-template-columns:minmax(0,1fr)}
   .metodo{grid-template-columns:1fr}
   .trow{grid-template-columns:1fr;gap:8px}
   .seal .when{display:none}
+  .topbar-in{gap:10px}
+  .brand{gap:9px;font-size:16px}
+  .logo-img{height:24px}
   .dlg-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 @media(max-width:720px){
@@ -352,6 +358,7 @@ footer .fl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-c
   .toolbar .field{flex:1 1 100%}
   .toolbar .selct{flex:1 1 calc(50% - 5px);min-width:0}
   .toolbar .btn{flex:1 1 calc(50% - 5px);justify-content:center}
+  .toolbar .sortsel{display:block;flex:1 1 100%}
   /* tabela vira lista de fichas */
   .rt thead{display:none}
   .rt,.rt tbody,.rt tr,.rt td{display:block}
@@ -475,6 +482,16 @@ footer .fl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-c
       <option value="full">Todas as vagas ocupadas</option>
       <option value="pins">Só as que acompanho</option>
     </select>
+    <select class="selct sortsel" id="opSortSel" aria-label="Ordenar por">
+      <option value="faltam:-1">Ordenar: mais vagas faltando</option>
+      <option value="pctv:1">Ordenar: menos preenchidas</option>
+      <option value="vagas:-1">Ordenar: mais vagas</option>
+      <option value="em_chamada:-1">Ordenar: mais em chamada</option>
+      <option value="convocados:-1">Ordenar: mais convocações</option>
+      <option value="desistencias:-1">Ordenar: mais desistências</option>
+      <option value="opcao:1">Ordenar: código da opção</option>
+      <option value="subarea:1">Ordenar: subárea, de A a Z</option>
+    </select>
   </div>
   <div class="tablewrap"><div class="tscroll"><table class="rt" id="opTable">
     <caption class="sr">Opções de vaga do edital</caption>
@@ -497,6 +514,14 @@ footer .fl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-c
     <select class="selct" id="pStatus" aria-label="Situação"><option value="">Qualquer situação</option></select>
     <select class="selct" id="pCota" aria-label="Lista"><option value="">Todas as listas</option></select>
     <select class="selct" id="pUnidade" aria-label="Unidade"><option value="">Todas as unidades</option></select>
+    <select class="selct sortsel" id="pSortSel" aria-label="Ordenar por">
+      <option value="alterado_em:-1">Ordenar: mudança mais recente</option>
+      <option value="col:1">Ordenar: lista e colocação</option>
+      <option value="nome:1">Ordenar: nome, de A a Z</option>
+      <option value="status:1">Ordenar: situação</option>
+      <option value="unidade:1">Ordenar: unidade</option>
+      <option value="opcao:1">Ordenar: código da opção</option>
+    </select>
     <button type="button" class="btn btn-quiet" id="pClear">Limpar filtros</button>
   </div>
   <div class="tablewrap"><div class="tscroll"><table class="rt" id="pTable">
@@ -731,16 +756,21 @@ function renderSeal(){
   // o normal; vermelho so quando passou de duas janelas.
   const estado=ageMin<480?'ok':(ageMin<840?'warn':'late');
   seal.dataset.state=estado;
-  $('#fresh').textContent='Conferido '+lbl;
+  $('#fresh').innerHTML='<span class="verbo">Conferido </span>'+lbl;
   seal.title=`Última coleta: ${quando||'—'}. A fonte oficial é vigiada a cada minuto e o painel é recalculado sempre que ela muda; sem mudança, uma coleta completa roda a cada 6 horas.`
     +(estado==='late'?' A última coleta está mais antiga que o normal.':'');
   const meta=DATA.meta||{}, sl=$('#srcLink');
-  if(meta.fonte_url)sl.href=meta.fonte_url;
+  if(/^https?:\/\//i.test(meta.fonte_url||''))sl.href=meta.fonte_url;
 }
 
 /* ============ VISAO GERAL ============ */
 function renderLead(){
   const t=M.tot;
+  if(!t.vagas){
+    $('#heroTitle').textContent='As vagas não vieram nesta coleta.';
+    $('#heroSub').textContent='Os convocados abaixo estão atualizados; a contagem de vagas volta na próxima coleta.';
+    return;
+  }
   $('#heroTitle').textContent=t.faltam
     ?`${fmt(t.ocupadas)} das ${fmt(t.vagas)} vagas já estão ocupadas.`
     :`Todas as ${fmt(t.vagas)} vagas já estão ocupadas.`;
@@ -776,7 +806,7 @@ function renderStats(){
   const dd=latest?latest.slice(8,10)+'/'+latest.slice(5,7):'';
   const dContr=ch.filter(c=>balde(c.para)==='contratado'&&c.date===latest).length;
   const dConv=ch.filter(c=>c.novo&&c.date===latest).length;
-  const badge=n=>n>0?`<span class="delta" title="novos em ${dd}">+${n}</span>`:'';
+  const badge=n=>n>0?`<span class="delta" title="novos em ${esc(dd)}">+${n}</span>`:'';
   const aceitaram=t.aceitaram, cham=t.aguardando;
   const k=[
     {l:'Convocações',num:g.total_convocados,s:`para ${fmt(t.vagas)} vagas`,d:dConv},
@@ -904,10 +934,12 @@ function renderPins(){
 }
 
 /* ============ FICHA DA OPCAO ============ */
+let dlgAtual=null;
 function openOption(code,opts){
   opts=opts||{};
   const o=M&&M.opmap[code];
   if(!o){toast('Não encontrei a opção '+code);return;}
+  dlgAtual={code,pessoa:opts.pessoa||''};
   const gente=(M.pby[code]||[]).slice().sort((a,b)=>COTA_ORD[cotaDe(a.col)]-COTA_ORD[cotaDe(b.col)]||posDe(a.col)-posDe(b.col));
   const ate={}; gente.forEach(p=>{const l=cotaDe(p.col),n=posDe(p.col);if(n<9999&&(!ate[l]||n>ate[l]))ate[l]=n;});
   const [contr,acc,cham,ab]=cellsHTML(o);
@@ -954,13 +986,14 @@ function openOption(code,opts){
   syncPinButtons();
   const dlg=$('#opDlg');
   if(!dlg.open){dlg.showModal();}
-  dlg.scrollTop=0; $('#dlgBody').scrollTop=0;
   if(opts.hash!==false)history.replaceState(null,'','#opcao='+encodeURIComponent(code));
+  if(opts.manter)return;
+  dlg.scrollTop=0; $('#dlgBody').scrollTop=0;
   const me=dlg.querySelector('tr.me'); if(me)setTimeout(()=>me.scrollIntoView({block:'center'}),40);
 }
 $('#dlgClose').addEventListener('click',()=>$('#opDlg').close());
 $('#opDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
-$('#opDlg').addEventListener('close',()=>{if(location.hash.startsWith('#opcao='))history.replaceState(null,'','#'+currentTab);});
+$('#opDlg').addEventListener('close',()=>{dlgAtual=null;if(location.hash.startsWith('#opcao='))history.replaceState(null,'','#'+currentTab);});
 
 /* ============ BUSCA DO TOPO ============ */
 // qCalado: ao fechar a ficha o navegador devolve o foco ao campo, e a lista de
@@ -991,9 +1024,13 @@ function renderSugg(){
   box.hidden=false; $('#q').setAttribute('aria-expanded','true');
   $('#q').setAttribute('aria-activedescendant',qSel>=0?'qo'+qSel:'');
 }
+function fecharSugg(){
+  $('#qList').hidden=true; $('#q').setAttribute('aria-expanded','false'); $('#q').removeAttribute('aria-activedescendant');
+  qItems=[]; qSel=-1;
+}
 function pickSugg(i){
   const it=qItems[i]; if(!it)return;
-  $('#qList').hidden=true; $('#q').setAttribute('aria-expanded','false'); qCalado=true;
+  fecharSugg(); qCalado=true;
   openOption(it.code,it.tipo==='pessoa'?{pessoa:it.nome}:{});
 }
 $('#q').addEventListener('input',()=>{qCalado=false;renderSugg();});
@@ -1007,10 +1044,11 @@ $('#q').addEventListener('keydown',e=>{
     const cur=$('#qo'+qSel); if(cur)cur.scrollIntoView({block:'nearest'});
     $('#q').setAttribute('aria-activedescendant','qo'+qSel);
   }else if(e.key==='Enter'){ if(qSel>=0){e.preventDefault();pickSugg(qSel);} }
-  else if(e.key==='Escape'){$('#qList').hidden=true;$('#q').setAttribute('aria-expanded','false');}
+  else if(e.key==='Escape')fecharSugg();
 });
 $('#qList').addEventListener('pointerdown',e=>{const o=e.target.closest('[role=option]');if(o){e.preventDefault();pickSugg(+o.dataset.i);}});
-document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder')){$('#qList').hidden=true;$('#q').setAttribute('aria-expanded','false');}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder'))fecharSugg();});
+$('#finder').addEventListener('focusout',e=>{if(!e.relatedTarget||!e.currentTarget.contains(e.relatedTarget))fecharSugg();});
 
 /* ============ TABELA DE OPCOES ============ */
 const OP_COLS=[
@@ -1021,13 +1059,15 @@ const OP_COLS=[
 ];
 let opSort={k:'faltam',dir:-1};
 function sortArrow(on,dir){return `<span class="ar" aria-hidden="true">${on?(dir>0?'▲':'▼'):'↕'}</span>`;}
+function syncSortSel(id,st){const sel=$('#'+id),v=st.k+':'+st.dir;if([...sel.options].some(o=>o.value===v))sel.value=v;else sel.selectedIndex=-1;}
 function buildOpHead(){
+  syncSortSel('opSortSel',opSort);
   $('#opHead').innerHTML=OP_COLS.map(c=>c.plain?`<th class="plain">${c.t}</th>`:
     `<th class="${c.n?'num':''}" ${opSort.k===c.k?`aria-sort="${opSort.dir>0?'ascending':'descending'}"`:''}><button type="button" data-k="${c.k}">${c.t}${sortArrow(opSort.k===c.k,opSort.dir)}</button></th>`).join('');
 }
 $('#opHead').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
   if(opSort.k===k)opSort.dir*=-1;else{opSort.k=k;opSort.dir=['cargo','subarea','opcao'].includes(k)?1:-1;}
-  buildOpHead();renderOpTable();});
+  buildOpHead();renderOpTable();$(`#opHead button[data-k="${k}"]`).focus({preventScroll:true});});
 function fillOpFilters(){
   const keep=id=>$('#'+id).value;
   const cargos=[...new Set(M.ops.map(o=>o.cargo))].filter(Boolean).sort((a,b)=>cargoOrd(a)-cargoOrd(b));
@@ -1074,11 +1114,12 @@ const P_COLS=[{k:'col',t:'Colocação'},{k:'nome',t:'Nome'},{k:'cargo',t:'Cargo'
 let pSort={k:'alterado_em',dir:-1}, pPage=1;
 const P_SIZE=50;
 function buildPHead(){
+  syncSortSel('pSortSel',pSort);
   $('#pHead').innerHTML=P_COLS.map(c=>`<th ${pSort.k===c.k?`aria-sort="${pSort.dir>0?'ascending':'descending'}"`:''}><button type="button" data-k="${c.k}">${c.t}${sortArrow(pSort.k===c.k,pSort.dir)}</button></th>`).join('');
 }
 $('#pHead').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
   if(pSort.k===k)pSort.dir*=-1;else{pSort.k=k;pSort.dir=k==='alterado_em'?-1:1;}
-  pPage=1;buildPHead();renderPTable();});
+  pPage=1;buildPHead();renderPTable();$(`#pHead button[data-k="${k}"]`).focus({preventScroll:true});});
 function fillPFilters(){
   const ps=DATA.pessoas||[], keep=id=>$('#'+id).value;
   const cnt=k=>{const m={};ps.forEach(p=>{const v=k(p);m[v]=(m[v]||0)+1;});return m;};
@@ -1129,13 +1170,16 @@ function renderPTable(){
   $('#pCount').textContent=fmt((DATA.pessoas||[]).length)+' convocações no total';
   const de=total?(pPage-1)*P_SIZE+1:0, ate=Math.min(total,pPage*P_SIZE);
   $('#pTotals').textContent=total?`${fmt(de)}–${fmt(ate)} de ${fmt(total)} ${plural(total,'convocação','convocações')}`:'0 convocações';
-  $('#pPager').innerHTML=pages>1?`<button type="button" data-pg="1" ${pPage===1?'disabled':''} aria-label="Primeira página">«</button>
-    <button type="button" data-pg="${pPage-1}" ${pPage===1?'disabled':''}>‹ Anterior</button>
-    <span>página ${pPage} de ${pages}</span>
-    <button type="button" data-pg="${pPage+1}" ${pPage===pages?'disabled':''}>Próxima ›</button>
-    <button type="button" data-pg="${pages}" ${pPage===pages?'disabled':''} aria-label="Última página">»</button>`:'';
+  $('#pPager').innerHTML=pages>1?`<button type="button" data-nav="ini" data-pg="1" ${pPage===1?'disabled':''} aria-label="Primeira página">«</button>
+    <button type="button" data-nav="ant" data-pg="${pPage-1}" ${pPage===1?'disabled':''}>‹ Anterior</button>
+    <span aria-live="polite">página ${pPage} de ${pages}</span>
+    <button type="button" data-nav="prox" data-pg="${pPage+1}" ${pPage===pages?'disabled':''}>Próxima ›</button>
+    <button type="button" data-nav="fim" data-pg="${pages}" ${pPage===pages?'disabled':''} aria-label="Última página">»</button>`:'';
 }
-$('#pPager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;pPage=+b.dataset.pg;renderPTable();
+$('#pPager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;const nav=b.dataset.nav;pPage=+b.dataset.pg;renderPTable();
+  // o botao clicado pode ter ficado desabilitado (1a/ultima pagina): foco vai para o vizinho util
+  const ordem={ini:['ini','prox'],ant:['ant','prox'],prox:['prox','ant'],fim:['fim','ant']}[nav]||[];
+  ordem.map(n=>$(`#pPager [data-nav="${n}"]`)).find(x=>x&&!x.disabled)?.focus({preventScroll:true});
   $('#s-convocados .tablewrap').scrollIntoView({block:'start',behavior:REDUCED?'auto':'smooth'});});
 $('#pClear').addEventListener('click',()=>{['pSearch'].forEach(id=>{$('#'+id).value='';$('#'+id).dispatchEvent(new Event('input'));});
   ['pCargo','pStatus','pCota','pUnidade'].forEach(id=>{$('#'+id).value='';});pPage=1;renderPTable();});
@@ -1328,8 +1372,19 @@ const TAB_RENDER={cargos:[['cargos',()=>renderCargos()]],ritmo:[['linha',()=>ren
 const sujas=new Set();
 function renderTab(t){
   if(!DATA||!sujas.has(t))return;
-  sujas.delete(t);
+  if(window.Chart)sujas.delete(t);else esperarChart();
   (TAB_RENDER[t]||[]).forEach(([nome,fn])=>safe(nome,fn));
+}
+// Chart.js chegou depois dos 4 s de espera: desenha a aba aberta assim que ele chega
+let _esperandoChart=false;
+function esperarChart(){
+  if(_esperandoChart)return; _esperandoChart=true;
+  const t0=Date.now();
+  (function w(){
+    if(window.Chart){_esperandoChart=false;renderTab(currentTab);}
+    else if(Date.now()-t0<60000)setTimeout(w,500);
+    else _esperandoChart=false;
+  })();
 }
 function renderAll(){
   M=derive();
@@ -1341,7 +1396,18 @@ function renderAll(){
   Object.keys(TAB_RENDER).forEach(t=>sujas.add(t));
   renderTab(currentTab);
   syncPinButtons();
-  if($('#opDlg').open){const m=/^#opcao=(.+)$/.exec(location.hash);if(m)safe('ficha',()=>openOption(decodeURIComponent(m[1]),{hash:false}));}
+  // ficha aberta durante a auto-atualizacao: redesenha no mesmo ponto
+  const dlg=$('#opDlg');
+  if(dlg.open&&dlgAtual){
+    if(!M.opmap[dlgAtual.code])dlg.close();
+    else{
+      const top=dlg.scrollTop, topB=$('#dlgBody').scrollTop, foco=document.activeElement;
+      const alvo=foco&&foco.dataset?(foco.dataset.pin!==undefined?'[data-pin]':foco.dataset.copy!==undefined?'[data-copy]':''):'';
+      safe('ficha',()=>openOption(dlgAtual.code,{hash:false,pessoa:dlgAtual.pessoa,manter:true}));
+      dlg.scrollTop=top; $('#dlgBody').scrollTop=topB;
+      if(foco&&!foco.isConnected)((alvo&&dlg.querySelector(alvo))||$('#dlgClose')).focus({preventScroll:true});
+    }
+  }
 }
 
 /* ============ ABAS / ENDERECO ============ */
@@ -1368,10 +1434,15 @@ $('#tabs').addEventListener('keydown',e=>{
   else if(e.key==='Home')j=0; else if(e.key==='End')j=TABS.length-1;
   if(j==null)return; e.preventDefault(); history.replaceState(null,'','#'+TABS[j]); showTab(TABS[j],{focus:true,scroll:false});
 });
+// Um link com "%" solto (ex.: #opcao=100%) faz decodeURIComponent lancar
+// URIError; sem a guarda o script parava e a pagina ficava em "Carregando".
+function lerHash(){const raw=(location.hash||'').replace(/^#/,'');try{return decodeURIComponent(raw);}catch(e){return raw;}}
 function applyHash(){
-  const h=decodeURIComponent((location.hash||'').replace(/^#/,''));
+  const h=lerHash();
   const m=/^opcao=(.+)$/.exec(h);
   if(m){ showTab(currentTab,{scroll:false}); if(M)openOption(m[1].trim(),{hash:false}); return; }
+  // Voltar com a ficha aberta fecha a ficha, em vez de trocar a aba por tras dela
+  if($('#opDlg').open)$('#opDlg').close();
   if(h==='como'){showTab('visao',{scroll:false});setTimeout(()=>$('#como').scrollIntoView(),30);return;}
   showTab(ALIAS[h]||h||'visao');
 }
@@ -1381,7 +1452,8 @@ window.addEventListener('popstate',applyHash);
 /* ============ INTERACOES GERAIS ============ */
 document.addEventListener('click',e=>{
   const op=e.target.closest('[data-open]'); if(op){e.preventDefault();openOption(op.dataset.open);return;}
-  const pin=e.target.closest('[data-pin]'); if(pin){e.preventDefault();togglePin(pin.dataset.pin);if($('#opStatus').value==='pins')renderOpTable();return;}
+  const pin=e.target.closest('[data-pin]'); if(pin){e.preventDefault();togglePin(pin.dataset.pin);
+    if($('#opStatus').value==='pins'){renderOpTable();if(!pin.isConnected)$('#opStatus').focus();}return;}
   const cp=e.target.closest('[data-copy]'); if(cp){e.preventDefault();copyOpLink(cp.dataset.copy);}
 });
 // talhao: dica ao passar o mouse, ficha ao tocar
@@ -1407,6 +1479,9 @@ $('#talhao').addEventListener('pointermove',e=>{
 $('#talhao').addEventListener('pointerleave',()=>{tip.classList.remove('on');$$('#talhao .hl').forEach(x=>x.classList.remove('hl'));tipCell=null;});
 $('#talhao').addEventListener('click',e=>{const cell=e.target.closest('.cells i[data-op]');if(cell){tip.classList.remove('on');openOption(cell.dataset.op);}});
 
+// ordenacao pelo seletor (no celular o cabecalho da tabela some)
+$('#opSortSel').addEventListener('change',e=>{const[k,d]=e.target.value.split(':');opSort={k,dir:+d};buildOpHead();renderOpTable();});
+$('#pSortSel').addEventListener('change',e=>{const[k,d]=e.target.value.split(':');pSort={k,dir:+d};pPage=1;buildPHead();renderPTable();});
 // filtros
 ['opSearch','opCargo','opArea','opStatus'].forEach(id=>$('#'+id).addEventListener('input',renderOpTable));
 ['pSearch','pCargo','pStatus','pCota','pUnidade'].forEach(id=>$('#'+id).addEventListener('input',()=>{pPage=1;renderPTable();}));
@@ -1482,10 +1557,15 @@ function notifyChange(d){
   try{const n=new Notification('Painel EMBRAPA 2025',{body,icon:'favicon.ico'});n.onclick=()=>window.focus();}catch(e){}
 }
 // assinatura do conteudo (ignora generated_ts) p/ saber se algo REAL mudou
+// So entra o que o visitante enxerga. Um campo novo no data.json (formato)
+// nao dispara "Painel atualizado" nem notificacao; Convocado -> Aceitou dispara.
 function _dataSig(o){
   if(!o||!o.general)return '';
   const g=o.general;
-  return [g.total_convocados,g.total_contratados,g.total_em_processo,g.pct_desistencias,g.fonte_ultima_mudanca,(o.mudancas||[]).length].join('|');
+  return JSON.stringify([g.total_convocados,g.total_contratados,g.total_em_processo,g.pct_desistencias,g.fonte_ultima_mudanca,o.por_status,
+    (o.opcoes||[]).map(x=>[x.opcao,x.vagas,x.contratados,x.em_contratacao,x.aguardando,x.desistencias,x.convocados]),
+    (o.pessoas||[]).map(x=>[x.opcao,x.col,x.nome,x.status,x.unidade,x.lotacao]),
+    (o.mudancas||[]).map(x=>[x.ts,x.nome,x.opcao,x.para])]);
 }
 // auto-atualizacao (sem F5): re-renderiza tudo SO se o dado mudou; senao so o selo
 async function checkUpdates(){
@@ -1494,7 +1574,7 @@ async function checkUpdates(){
     const changed=_dataSig(fresh)!==_dataSig(DATA);
     DATA=fresh;
     if(changed){renderAll();toast('Painel atualizado');notifyChange(fresh);}
-    else safe('topo',renderSeal);
+    else{M=derive();safe('topo',renderSeal);}
   }catch(e){}
 }
 setInterval(checkUpdates,180000);
@@ -1508,7 +1588,7 @@ function chartPronto(ms=4000){
 }
 
 // boot
-applyHash();
+safe('endereco',applyHash);
 (async()=>{
   try{
     const [d]=await Promise.all([loadData(),chartPronto()]);

@@ -23,29 +23,52 @@ foram preenchidas, qual o ritmo das chamadas. O painel transforma esse fluxo em
 
 ## O que você encontra no painel
 
-- **Visão Geral** — números-chave (convocados, contratados, em processo, taxa de
-  desistência, vagas em aberto) com animação e indicador de variação
-  ("▲ +N" desde a última mudança), funil "convocado → aceitou → contratado",
-  distribuição por situação, divisão por **cota** (ampla concorrência, PPP e PcD) e
-  um quadro de **Mudanças recentes** (quem foi convocado/contratado, dia a dia).
-- **Por Cargo** — panorama de Pesquisador, Analista, Técnico e Assistente: quanto
-  já foi preenchido, quanto falta e a desistência de cada um.
-- **Linha do Tempo** — convocações por semana, contratações por mês, velocidade
-  diária (com médias móveis) e **% das vagas preenchidas mês a mês**.
-- **Vagas por Opção** — a situação de cada uma das ~189 opções (cargo, área,
-  subárea, vagas, contratados e % preenchido), com busca, filtros e um botão para
-  **copiar o link direto** daquela opção (fácil de compartilhar).
-- **Unidades** — um **mapa do Brasil** colorido por estado (convocados por UF) e o
-  ranking das unidades da EMBRAPA.
-- **Projeções** — estimativa de término com base no ritmo recente.
-- **Convocados** — a lista completa de convocados, pesquisável, com colocação,
-  situação e localidade de lotação.
+- **Visão geral**: em uma frase, quantas das 1.027 vagas já estão ocupadas e
+  quantas faltam; uma busca por **opção ou nome**; o **talhão** (um quadrado
+  por vaga do edital, cargo a cargo: contratado, aceitou, convocado aguardando
+  resposta ou sem ninguém); os números-chave com a variação do dia ("+N");
+  **Onde ainda há vaga** (cada opção com vaga em aberto, por cargo); as
+  **Mudanças recentes** dia a dia; a situação das convocações; a divisão por
+  lista (ampla concorrência, PPP e PcD) e o quadro **Como contamos**.
+- **Ficha da opção**: abre a partir de qualquer código, da busca ou de um
+  quadrado do talhão. Mostra as vagas da opção, **até que colocação cada lista
+  já foi chamada**, todos os convocados dela e um botão para **copiar o link
+  direto** (`#opcao=CODIGO`).
+- **Acompanhar opção**: a estrela fixa a opção no topo da visão geral (fica
+  guardada no próprio navegador) e a notificação avisa quando ela muda.
+- **Vagas por opção**: as ~189 opções com vagas, ocupadas, faltam, em chamada,
+  convocações e desistências, com busca e filtros.
+- **Convocados**: a lista completa, com cargo e subárea, filtros por cargo,
+  situação, lista e unidade, e paginação.
+- **Por cargo**: Pesquisador, Analista, Técnico e Assistente: ocupação,
+  o que falta e a desistência de cada um.
+- **Linha do tempo**: convocações por semana (semanas sem chamada aparecem como
+  zero), contratações por mês, ritmo diário com médias móveis e o acumulado em
+  % das vagas.
+- **Unidades**: um **mapa do Brasil** por estado de lotação e o ranking das
+  unidades.
+- **Projeções**: estimativa de término pelo ritmo recente, já descontada a
+  taxa de desistência.
+
+Cada aba tem endereço próprio (`#opcoes`, `#convocados`, `#cargos`, `#ritmo`,
+`#unidades`, `#projecoes`), então dá para compartilhar o link de uma aba.
 
 A página **se atualiza sozinha**: quando há novidade na fonte, ela se renova sem
-precisar apertar F5 — por isso não existe botão de atualizar. Um indicador no topo
-mostra se a coleta está em dia. E, com a sua permissão, o painel ainda **avisa por
-notificação do navegador** a cada nova convocação ou contratação, enquanto a aba
-estiver aberta.
+precisar apertar F5. O selo no topo diz quando o painel conferiu a fonte pela
+última vez. E, com a sua permissão, o painel **avisa por notificação do
+navegador** a cada nova convocação ou contratação, enquanto a aba estiver aberta.
+
+## Como as vagas são contadas
+
+- **Vaga ocupada** é quem está como *Contratado* ou *Aceitou* (é contratado no
+  primeiro dia útil do mês seguinte), **até o número de vagas de cada opção**:
+  uma opção com mais contratados que vagas não preenche vaga de outra opção.
+- **Vaga em aberto** é a que não tem ninguém contratado nem com aceite. Se já há
+  alguém convocado esperando para responder, ela aparece como *em chamada*,
+  mas só conta como ocupada depois do aceite, porque a pessoa ainda pode
+  desistir.
+- **Desistência** soma as convocações que terminaram em *Desistente*,
+  *Desclassificado* ou *Não se manifestou*.
 
 ## De onde vêm os dados
 

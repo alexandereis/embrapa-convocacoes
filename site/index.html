@@ -264,6 +264,7 @@ tbody tr:last-child td{border-bottom:none}
 .mapabox path{stroke:var(--bg-2);stroke-width:.7}
 .mapabox path:hover{stroke:var(--text);stroke-width:1.2}
 .maplegend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-faint);margin-top:12px;flex-wrap:wrap}
+.legx{margin-left:auto}
 .legbar{width:120px;height:8px;border-radius:99px;background:linear-gradient(90deg,hsl(146,45%,20%),hsl(146,55%,58%))}
 .unit{display:grid;grid-template-columns:28px minmax(0,1fr) 140px 42px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
 .unit:last-child{border:none}
@@ -1300,9 +1301,11 @@ async function renderMapa(){
   const noMapa=est.reduce((s,e)=>s+e.total,0);
   const semLoc=Math.max(0,(DATA.pessoas||[]).length-noMapa);
   const top=est[0];
-  $('#mapLegend').innerHTML='<span class="legbar"></span><span>menos</span><span style="flex:1"></span><span>mais convocações</span>'
-    +(top?` · maior: <b>${esc(top.estado)}</b> (${fmt(top.total)})`:'')
-    +(semLoc?` · ${fmt(semLoc)} ainda sem localidade definida`:'');
+  // escala "menos [barra] mais" e, a direita, o destaque e quem ainda nao tem local
+  const extra=[top?`maior: <b>${esc(top.estado)}</b> (${fmt(top.total)})`:'',
+    semLoc?`${fmt(semLoc)} ainda sem localidade definida`:''].filter(Boolean).join(' · ');
+  $('#mapLegend').innerHTML='<span>menos</span><span class="legbar" aria-hidden="true"></span><span>mais convocações</span>'
+    +(extra?`<span class="legx">${extra}</span>`:'');
 }
 function renderUnidades(){
   const u=(DATA.por_unidade||[]).filter(x=>!semLocal(x.unidade)), max=u[0]?.total||1;

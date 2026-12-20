@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Painel de Convocações · Concurso EMBRAPA 2025</title>
 <meta name="description" content="Acompanhamento completo e em tempo real das convocações e contratações do Concurso Público EMBRAPA 2025.">
+<meta name="theme-color" content="#0c130f">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Painel de Convocações · Concurso EMBRAPA 2025">
 <meta property="og:description" content="Acompanhe em tempo quase real as convocações, contratações, vagas por opção, ritmo e projeções do Concurso EMBRAPA 2025.">
@@ -17,945 +18,1453 @@
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<!-- Chart.js: se a CDN principal cair, tenta a segunda antes de desistir dos graficos. -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"
+  onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js';document.head.appendChild(s);"></script>
 <style>
 :root{
-  --bg:#080d09; --bg-2:#0b120c; --surface:#101a12; --surface-2:#162218;
-  --surface-3:#1d2c1f; --border:rgba(180,220,180,.10); --border-2:rgba(180,220,180,.18);
-  --text:#e9f2e6; --text-dim:#90a892; --text-faint:#5f725f;
-  --green:#3ee06f; --green-deep:#0f9e4a; --green-glow:rgba(62,224,111,.22);
-  --wheat:#e9b24c; --cyan:#48d4dd; --blue:#6ea8fe; --coral:#ff6f6f; --violet:#bd9bf2; --gray:#7b8a7c;
-  --radius:16px; --radius-sm:10px;
-  --shadow:0 1px 0 rgba(255,255,255,.04) inset,0 18px 40px -22px rgba(0,0,0,.9);
-  --mono:'IBM Plex Mono',monospace; --sans:'IBM Plex Sans',sans-serif; --display:'Bricolage Grotesque',sans-serif;
+  color-scheme:dark;
+  --bg:#0c130f; --bg-2:#0f1712; --surface:#121c16; --surface-2:#18251d; --surface-3:#223429;
+  --line:rgba(190,230,200,.09); --line-2:rgba(190,230,200,.17);
+  --text:#e6efe7; --text-dim:#a3b4a6; --text-faint:#7b8d7f;
+  --leaf:#4cc17b; --grain:#e3ac45; --clay:#e2685a; --sky:#6aa7f5; --violet:#a08be8; --stone:#7d8a80;
+  /* estados da vaga: rampa de um verde so (do consolidado ao que ainda esta em
+     andamento); a vaga sem ninguem e um lote vazio com contorno de trigo. */
+  --v-contr:#2f8f58; --v-aceit:#4cc17b; --v-cham:#9be9b6; --v-aberta:#e3ac45;
+  --r-lg:14px; --r-md:10px; --r-sm:6px;
+  --display:'Bricolage Grotesque',system-ui,sans-serif; --sans:'IBM Plex Sans',system-ui,sans-serif;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html{scroll-behavior:smooth}
-body{
-  background:var(--bg); color:var(--text); font-family:var(--sans);
-  font-size:15px; line-height:1.5; -webkit-font-smoothing:antialiased;
-  background-image:
-    radial-gradient(900px 500px at 85% -8%,rgba(62,224,111,.10),transparent 60%),
-    radial-gradient(700px 500px at 5% 0%,rgba(233,178,76,.06),transparent 55%);
-  min-height:100vh;
-}
-.wrap{max-width:1280px;margin:0 auto;padding:0 24px}
-a{color:inherit;text-decoration:none}
-.mono{font-family:var(--mono);font-variant-numeric:tabular-nums}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;min-height:100vh;font-variant-numeric:tabular-nums}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--leaf);outline-offset:2px;border-radius:4px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.code{font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.mut{color:var(--text-faint)}
+.nowrap{white-space:nowrap}
+.subop{display:block;font-size:12.5px;color:var(--text-faint);max-width:260px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 
-/* ===== TOPBAR ===== */
-.topbar{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);
-  background:linear-gradient(180deg,rgba(8,13,9,.92),rgba(8,13,9,.72));
-  border-bottom:1px solid var(--border)}
-.topbar-in{display:flex;align-items:center;gap:18px;height:64px}
-.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:18px;letter-spacing:-.02em}
-.logo{width:34px;height:34px;border-radius:9px;display:grid;place-items:center;
-  background:linear-gradient(140deg,var(--green),var(--green-deep));color:#04210f;font-weight:800;
-  box-shadow:0 0 0 1px rgba(62,224,111,.4),0 8px 22px -8px var(--green-glow)}
-.brand small{display:block;font-family:var(--sans);font-weight:500;font-size:11px;color:var(--text-dim);letter-spacing:.04em;margin-top:-2px}
-.logo-img{height:30px;width:auto;display:block;mix-blend-mode:screen}
-.live{margin-left:auto;display:flex;align-items:center;gap:14px}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 var(--green-glow);animation:pulse 2s infinite}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(62,224,111,.5)}70%{box-shadow:0 0 0 9px rgba(62,224,111,0)}100%{box-shadow:0 0 0 0 rgba(62,224,111,0)}}
-.live-txt{font-size:12px;color:var(--text-dim);white-space:nowrap}
-.live-txt b{color:var(--text);font-family:var(--mono)}
+/* ===== TOPO ===== */
+.topbar{position:sticky;top:0;z-index:50;background:rgba(12,19,15,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar-in{display:flex;align-items:center;gap:16px;height:60px}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-weight:800;font-size:17px;letter-spacing:-.01em;text-decoration:none}
+.brand small{display:block;font-family:var(--sans);font-weight:500;font-size:11.5px;color:var(--text-dim);letter-spacing:0;margin-top:-1px}
+.logo-img{height:28px;width:auto;display:block;mix-blend-mode:screen}
+.logo{width:32px;height:32px;border-radius:8px;display:grid;place-items:center;background:var(--v-contr);color:#04210f;font-weight:800}
+.seal{margin-left:auto;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text-dim);white-space:nowrap;cursor:help}
+.seal .dot{width:8px;height:8px;border-radius:50%;background:var(--leaf);flex:none}
+.seal[data-state=warn] .dot{background:var(--grain)}
+.seal[data-state=late] .dot{background:var(--clay)}
+.seal[data-state=ok] .dot{animation:pulse 2.4s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(76,193,123,.45)}70%{box-shadow:0 0 0 8px rgba(76,193,123,0)}100%{box-shadow:0 0 0 0 rgba(76,193,123,0)}}
+.seal b{color:var(--text);font-weight:600}
 
-/* ===== NAV TABS ===== */
-.tabs{position:sticky;top:64px;z-index:40;background:rgba(8,13,9,.86);backdrop-filter:blur(10px);
-  border-bottom:1px solid var(--border);overflow-x:auto;scrollbar-width:none}
+.tabs{position:sticky;top:60px;z-index:40;background:rgba(12,19,15,.94);backdrop-filter:blur(12px);border-bottom:1px solid var(--line);overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs-in{display:flex;gap:4px;min-width:max-content}
-.tab{font-family:var(--sans);font-size:13.5px;font-weight:600;color:var(--text-dim);background:none;border:none;
-  padding:15px 16px;cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap;transition:.16s}
+.tabs-in{display:flex;gap:2px;min-width:max-content}
+.tab{font-size:14px;font-weight:600;color:var(--text-dim);background:none;border:none;padding:13px 14px 12px;cursor:pointer;
+  border-bottom:2px solid transparent;white-space:nowrap}
 .tab:hover{color:var(--text)}
-.tab.active{color:var(--green);border-bottom-color:var(--green)}
+.tab[aria-selected=true]{color:var(--text);border-bottom-color:var(--leaf)}
 
-/* ===== HERO ===== */
-.hero{padding:46px 0 28px}
-.hero h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,5vw,52px);line-height:1.02;letter-spacing:-.03em;max-width:18ch}
-.hero h1 .hl{background:linear-gradient(120deg,var(--green),var(--wheat));-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
-.hero p{color:var(--text-dim);margin-top:14px;max-width:60ch;font-size:15.5px}
-.hero-meta{display:flex;flex-wrap:wrap;gap:10px 22px;margin-top:20px;font-size:13px;color:var(--text-dim)}
-.hero-meta span{display:inline-flex;align-items:center;gap:7px}
-.hero-meta b{color:var(--text);font-family:var(--mono)}
-.pill{font-size:11px;font-weight:600;padding:3px 10px;border-radius:99px;border:1px solid var(--border-2);color:var(--text-dim)}
-
-/* ===== SECTIONS ===== */
-.section{padding:8px 0 40px;display:none;animation:fade .4s ease}
-.section.active{display:block}
-@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-.sec-head{display:flex;align-items:baseline;gap:14px;margin:34px 0 16px}
-.sec-head h2{font-family:var(--display);font-weight:700;font-size:22px;letter-spacing:-.02em}
-.sec-head .ln{flex:1;height:1px;background:var(--border)}
-.sec-head .hint{font-size:12.5px;color:var(--text-faint)}
-
-/* ===== KPI GRID ===== */
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
-.kpi{background:linear-gradient(160deg,var(--surface),var(--bg-2));border:1px solid var(--border);
-  border-radius:var(--radius);padding:20px;position:relative;overflow:hidden;box-shadow:var(--shadow)}
-.kpi::before{content:"";position:absolute;inset:0 0 auto 0;height:2px;background:var(--accent,var(--green));opacity:.7}
-.kpi .lab{font-size:12px;color:var(--text-dim);font-weight:500;letter-spacing:.02em;display:flex;align-items:center;gap:7px}
-.kpi .val{font-family:var(--mono);font-weight:700;font-size:34px;letter-spacing:-.02em;margin-top:8px;line-height:1}
-.kpi .sub{font-size:12px;color:var(--text-faint);margin-top:7px}
-.kpi .sub b{color:var(--accent,var(--green))}
-.delta{display:inline-flex;align-items:center;font-size:11px;font-weight:700;color:#07210f;background:var(--green);
-  padding:1px 7px;border-radius:99px;letter-spacing:.01em;vertical-align:middle}
-.copylink{background:none;border:none;cursor:pointer;font-size:12px;margin-right:6px;opacity:.5;padding:0;transition:.15s}
-.copylink:hover{opacity:1;transform:scale(1.18)}
-.mapabox{max-width:600px;margin:0 auto}
-.mapabox svg{width:100%;height:auto}
-.mapabox path{stroke:var(--bg-2);stroke-width:.7;transition:fill .25s}
-.mapabox path:hover{stroke:var(--green);stroke-width:1.2}
-.maplegend{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--text-faint);margin-top:12px;flex-wrap:wrap}
-.legbar{width:120px;height:8px;border-radius:99px;background:linear-gradient(90deg,hsl(146,62%,18%),hsl(146,62%,52%))}
-.ic{width:26px;height:26px;border-radius:7px;display:grid;place-items:center;background:var(--surface-2);
-  position:absolute;top:18px;right:18px;color:var(--accent,var(--green))}
-.ic svg{width:14px;height:14px}
-
-/* ===== CARDS / GRID ===== */
+/* ===== SECOES ===== */
+.section{padding:6px 0 48px}
+.section[hidden]{display:none}
+.sec-head{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;margin:40px 0 14px}
+.sec-head h2{font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:-.015em}
+.sec-head .hint{font-size:13px;color:var(--text-faint);margin-left:auto}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.card h3{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.01em}
+.card .desc{font-size:13px;color:var(--text-faint);margin:2px 0 14px}
 .grid{display:grid;gap:16px}
-.g-2{grid-template-columns:1.4fr .9fr}
-.g-2b{grid-template-columns:1fr 1fr}
-.card{background:linear-gradient(170deg,var(--surface),var(--bg-2));border:1px solid var(--border);
-  border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
-.card h3{font-family:var(--display);font-weight:700;font-size:16px;letter-spacing:-.01em;display:flex;align-items:center;gap:9px}
-.card .desc{font-size:12.5px;color:var(--text-faint);margin-top:3px;margin-bottom:14px}
+.g-2{grid-template-columns:repeat(2,minmax(0,1fr))}
 .chart-box{position:relative;width:100%}
+.empty{padding:28px 8px;text-align:center;color:var(--text-faint)}
 
-/* progress bars */
-.prow{margin:13px 0}
-.prow .top{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;margin-bottom:6px}
+/* ===== MANCHETE ===== */
+.lead{padding:38px 0 6px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px 48px;align-items:end}
+.lead h1{font-family:var(--display);font-weight:800;font-size:clamp(30px,4.6vw,50px);line-height:1.04;letter-spacing:-.03em;max-width:17ch}
+.lead p{color:var(--text-dim);margin-top:14px;font-size:16px;max-width:52ch}
+.finder{position:relative}
+.finder label{display:block;font-size:13.5px;font-weight:600;margin-bottom:8px}
+.finder small{display:block;color:var(--text-faint);font-size:12.5px;margin-top:8px}
+.field{position:relative}
+.field svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);width:17px;height:17px;color:var(--text-faint);pointer-events:none}
+.field input{width:100%;background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);padding:13px 40px 13px 40px;
+  color:var(--text);font-size:15px;outline:none}
+.field input::placeholder{color:var(--text-faint)}
+.field input::-webkit-search-cancel-button,.field input::-webkit-search-decoration{-webkit-appearance:none;appearance:none}
+.field input:focus{border-color:var(--leaf);box-shadow:0 0 0 3px rgba(76,193,123,.18)}
+.field .clr{position:absolute;right:9px;top:50%;transform:translateY(-50%);width:24px;height:24px;border:none;border-radius:50%;
+  background:var(--surface-3);color:var(--text-dim);cursor:pointer;display:none;place-items:center;font-size:16px;line-height:1}
+.field.has-val .clr{display:grid}
+.sugg{position:absolute;left:0;right:0;top:calc(100% + 6px);z-index:60;background:var(--surface-2);border:1px solid var(--line-2);
+  border-radius:var(--r-md);box-shadow:0 18px 40px -16px rgba(0,0,0,.8);max-height:380px;overflow:auto;padding:6px}
+.sugg[hidden]{display:none}
+.sugg .grp{font-size:12px;color:var(--text-faint);padding:8px 10px 4px}
+.sugg [role=option]{display:flex;justify-content:space-between;gap:12px;padding:9px 10px;border-radius:7px;cursor:pointer}
+.sugg [role=option] b{font-weight:600}
+.sugg [role=option] span{color:var(--text-faint);font-size:13px;text-align:right;flex:none}
+.sugg [role=option][aria-selected=true],.sugg [role=option]:hover{background:var(--surface-3)}
+
+/* ===== TALHAO (uma celula por vaga do edital) ===== */
+.talhao{margin-top:30px}
+.trow{display:grid;grid-template-columns:178px minmax(0,1fr);gap:18px;padding:12px 0;border-top:1px solid var(--line)}
+.trow:last-child{border-bottom:1px solid var(--line)}
+.tlab b{display:block;font-family:var(--display);font-weight:700;font-size:15.5px}
+.tlab span{font-size:13px;color:var(--text-dim)}
+.tlab em{font-style:normal;color:var(--grain);font-weight:600}
+.cells{display:flex;flex-wrap:wrap;gap:2px;align-content:flex-start;cursor:pointer}
+.cells i{width:9px;height:9px;border-radius:2px;display:block}
+.v0{background:var(--v-contr)} .v1{background:var(--v-aceit)} .v2{background:var(--v-cham)}
+.v3{background:transparent;box-shadow:inset 0 0 0 1.5px var(--v-aberta)}
+.cells i.hl{outline:2px solid var(--text);outline-offset:1px}
+.tleg{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:12px;font-size:13px;color:var(--text-dim)}
+.tleg span{display:inline-flex;align-items:center;gap:7px}
+.tleg i{width:10px;height:10px;border-radius:2px;display:inline-block}
+#tip{position:fixed;z-index:120;pointer-events:none;background:var(--surface-2);border:1px solid var(--line-2);border-radius:8px;
+  padding:9px 11px;font-size:12.5px;line-height:1.45;max-width:280px;box-shadow:0 12px 30px -12px rgba(0,0,0,.8);opacity:0;transition:opacity .12s}
+#tip.on{opacity:1}
+#tip b{font-weight:600}
+
+/* ===== OPCOES COM VAGA ===== */
+.ab-cargo{margin-bottom:22px}
+.ab-cargo h3{font-family:var(--display);font-weight:700;font-size:16px;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap;margin-bottom:6px}
+.ab-cargo h3 small{font-family:var(--sans);font-weight:500;font-size:13px;color:var(--text-faint)}
+.cdot{width:9px;height:9px;border-radius:50%;background:var(--c);display:inline-block;flex:none;align-self:center}
+.oplist{list-style:none;border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);overflow:hidden}
+.oplist li+li{border-top:1px solid var(--line)}
+.opbtn{width:100%;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(120px,1fr) auto;gap:18px;align-items:center;
+  padding:13px 16px;background:none;border:none;text-align:left;cursor:pointer}
+.opbtn:hover{background:var(--surface-2)}
+.opname b{display:block;font-weight:600;font-size:14.5px}
+.opname small{color:var(--text-faint);font-size:12.5px}
+.opbar{height:8px;border-radius:99px;background:var(--surface-3);display:flex;overflow:hidden;gap:2px}
+.opbar i{display:block;height:100%;background:var(--v-aceit);border-radius:99px}
+.opbar i.ch{background:var(--v-cham)}
+.opnum{font-size:13.5px;color:var(--text-dim);text-align:right;white-space:nowrap}
+.opnum b{color:var(--text);font-weight:600}
+.opnum .falta{color:var(--grain)}
+.chip-ch{display:block;font-style:normal;font-size:12px;color:var(--v-cham)}
+
+/* ===== NUMEROS ===== */
+.stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border:1px solid var(--line);border-radius:var(--r-lg);background:var(--surface);margin-top:34px}
+.stats.five{grid-template-columns:repeat(5,minmax(0,1fr))}
+.stat{padding:16px 18px;border-left:1px solid var(--line);min-width:0}
+.stat:first-child{border-left:none}
+.stat .lab{font-size:13px;color:var(--text-dim)}
+.stat .val{font-family:var(--display);font-weight:700;font-size:28px;letter-spacing:-.02em;line-height:1.1;margin-top:4px}
+.stat .sub{font-size:12.5px;color:var(--text-faint);margin-top:3px}
+.delta{display:inline-block;font-size:12px;font-weight:700;color:#062612;background:var(--leaf);padding:0 7px;border-radius:99px;margin-left:6px;vertical-align:4px;font-family:var(--sans)}
+
+/* ===== BARRAS ===== */
+.prow{margin:12px 0}
+.prow .top{display:flex;justify-content:space-between;gap:12px;align-items:baseline;font-size:13.5px;margin-bottom:6px}
 .prow .top .nm{font-weight:600}
-.prow .top .pc{font-family:var(--mono);font-weight:600}
-.bar{height:9px;border-radius:99px;background:var(--surface-3);overflow:hidden;position:relative}
-.bar i{position:absolute;inset:0 auto 0 0;border-radius:99px;background:linear-gradient(90deg,var(--green-deep),var(--green));
-  width:0;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
-.bar i.amber{background:linear-gradient(90deg,#b5832e,var(--wheat))}
-.bar.stack{display:flex}
-.bar.stack i{position:static;height:100%}
-
-/* cargo cards */
-.cargo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
-.cargo{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:20px;position:relative;overflow:hidden}
-.cargo .tag{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--text-dim)}
-.cargo .big{font-family:var(--mono);font-size:30px;font-weight:700;margin:6px 0 2px}
-.cargo .of{font-size:12.5px;color:var(--text-faint)}
-.cargo .mini{display:flex;gap:14px;margin-top:14px;font-size:11.5px;color:var(--text-dim)}
-.cargo .mini b{display:block;font-family:var(--mono);font-size:16px;color:var(--text);font-weight:600}
-.cargo .ring{position:absolute;top:-30px;right:-30px;width:110px;height:110px;border-radius:50%;
-  background:conic-gradient(var(--green) calc(var(--p)*1%),var(--surface-3) 0);opacity:.16}
-
-/* ===== TABLE ===== */
-.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
-.search{flex:1;min-width:220px;position:relative}
-.search input{width:100%;background:var(--surface);border:1px solid var(--border-2);border-radius:10px;
-  padding:11px 14px 11px 38px;color:var(--text);font-family:var(--sans);font-size:14px;outline:none;transition:.16s}
-.search input:focus{border-color:var(--green);box-shadow:0 0 0 3px var(--green-glow)}
-.search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--text-faint)}
-.selct{background:var(--surface);border:1px solid var(--border-2);border-radius:10px;padding:10px 12px;color:var(--text);
-  font-family:var(--sans);font-size:13.5px;cursor:pointer;outline:none}
-.selct:focus{border-color:var(--green)}
-.tablewrap{border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;background:var(--surface)}
-.tscroll{overflow-x:auto;max-height:620px;overflow-y:auto}
-table{width:100%;border-collapse:collapse;font-size:13.5px}
-thead th{position:sticky;top:0;background:var(--surface-2);text-align:left;font-weight:600;color:var(--text-dim);
-  padding:13px 14px;font-size:12px;letter-spacing:.02em;white-space:nowrap;cursor:pointer;user-select:none;border-bottom:1px solid var(--border-2);z-index:2}
-thead th:hover{color:var(--text)}
-thead th .ar{opacity:.4;font-size:10px}
-thead th.sorted .ar{opacity:1;color:var(--green)}
-tbody td{padding:11px 14px;border-bottom:1px solid var(--border);vertical-align:middle}
-tbody tr:hover{background:var(--surface-2)}
-tbody tr:last-child td{border-bottom:none}
-.num{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
-.tag-cargo{font-size:11px;font-weight:600;padding:3px 9px;border-radius:7px;white-space:nowrap}
-.minibar{height:6px;width:70px;border-radius:99px;background:var(--surface-3);overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
-.minibar i{display:block;height:100%;background:linear-gradient(90deg,var(--green-deep),var(--green));border-radius:99px}
-.st{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;white-space:nowrap}
-.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--gray))}
-.tcount{font-size:12.5px;color:var(--text-faint);margin-top:10px}
-.empty{padding:40px;text-align:center;color:var(--text-faint)}
-.pend{font-size:12px;font-style:italic;color:var(--text-faint);opacity:.85}
-.mut{color:var(--text-faint);font-size:12px}
-/* marca quem foi convocado mais de uma vez: chamadas distintas, com situacoes
-   que podem diferir — nao e a mesma linha repetida. */
-.multi{display:inline-block;margin-left:7px;padding:1px 6px;border-radius:99px;
-  font-size:10.5px;font-weight:700;letter-spacing:.02em;vertical-align:1px;
-  color:var(--text-faint);background:var(--surface-3);border:1px solid var(--border);
-  cursor:help;white-space:nowrap}
-#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:200;
-  background:var(--surface-2);border:1px solid var(--green);color:var(--text);
-  padding:10px 18px;border-radius:99px;font-size:13px;font-weight:600;
-  box-shadow:0 10px 30px -10px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:.35s}
-#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.daygroup{margin-bottom:14px}
-.daygroup:last-child{margin-bottom:0}
-.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-family:var(--display);font-weight:700;font-size:14.5px;padding:8px 2px;border-bottom:1px solid var(--border)}
-.daycount{font-family:var(--sans);font-weight:500;font-size:12px;color:var(--text-faint)}
-.mudtable{width:100%;border-collapse:collapse;font-size:13px}
-.mudtable td{padding:7px 8px;border-bottom:1px solid var(--border-soft,rgba(255,255,255,.05));white-space:nowrap}
-.mudtable td:nth-child(2){white-space:normal}
-
-/* ===== UNIT RANK ===== */
-.unit{display:flex;align-items:center;gap:14px;padding:11px 0;border-bottom:1px solid var(--border)}
-.unit:last-child{border:none}
-.unit .rk{font-family:var(--mono);font-size:13px;color:var(--text-faint);width:26px}
-.unit .nm{flex:1;min-width:0}
-.unit .nm b{font-size:14px;font-weight:600;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.unit .ubar{width:160px;flex-shrink:0}
-.unit .ct{font-family:var(--mono);font-size:14px;font-weight:600;width:42px;text-align:right}
-
-/* legend */
-.legend{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:16px;font-size:12.5px;color:var(--text-dim)}
+.prow .top .pc{color:var(--text-dim);text-align:right}
+.bar{height:9px;border-radius:99px;background:var(--surface-3);overflow:hidden;display:flex;gap:2px}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--c,var(--leaf))}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:14px;font-size:13px;color:var(--text-dim)}
 .legend span{display:inline-flex;align-items:center;gap:7px}
 .legend i{width:10px;height:10px;border-radius:3px;display:inline-block}
 
-/* notice */
-.notice{background:var(--surface-2);border:1px solid var(--border-2);border-left:3px solid var(--wheat);
-  border-radius:10px;padding:13px 16px;font-size:13px;color:var(--text-dim);margin-top:18px;display:flex;gap:11px;align-items:flex-start}
-.notice svg{width:17px;height:17px;color:var(--wheat);flex-shrink:0;margin-top:1px}
+/* ===== SITUACAO / CHIPS ===== */
+.st{display:inline-flex;align-items:center;gap:7px;font-size:13px;white-space:nowrap}
+.st::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c,var(--stone));flex:none}
+.pend{font-size:12.5px;font-style:italic;color:var(--text-faint)}
+.multi{display:inline-block;margin-left:7px;padding:0 7px;border-radius:99px;font-size:11.5px;font-weight:600;
+  color:var(--text-dim);background:var(--surface-3);cursor:help;white-space:nowrap;vertical-align:1px}
+.tag-cargo{display:inline-flex;align-items:center;gap:6px;font-size:13px;white-space:nowrap}
+.tag-cargo::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--c)}
+.linkbtn{background:none;border:none;color:var(--text);cursor:pointer;text-decoration:underline;text-decoration-color:var(--line-2);
+  text-underline-offset:3px;padding:0;text-align:left}
+.linkbtn:hover{text-decoration-color:var(--leaf)}
 
-footer{border-top:1px solid var(--border);margin-top:30px;padding:26px 0 50px;color:var(--text-faint);font-size:12.5px}
-footer a{color:var(--green)}
-footer .fl{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;justify-content:space-between}
-.dev{display:inline-flex;align-items:center;gap:8px;color:var(--text-dim)!important;font-weight:600;transition:.18s}
+/* ===== MUDANCAS ===== */
+.daygroup+.daygroup{margin-top:16px}
+.dayhead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;font-family:var(--display);font-weight:700;font-size:15px;
+  padding:4px 2px 8px;border-bottom:1px solid var(--line)}
+.daycount{font-family:var(--sans);font-weight:500;font-size:12.5px;color:var(--text-faint)}
+.mud{display:grid;grid-template-columns:150px minmax(0,1.4fr) 110px 100px 90px minmax(0,1fr) 46px;gap:12px;align-items:center;
+  padding:9px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.mud:last-child{border-bottom:none}
+.mud .hora{color:var(--text-faint);text-align:right}
+
+/* ===== TABELAS ===== */
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
+.toolbar .field{flex:1 1 260px}
+.toolbar .field input{padding-top:11px;padding-bottom:11px;font-size:14px}
+.selct{background:var(--surface);border:1px solid var(--line-2);border-radius:var(--r-md);padding:10px 12px;color:var(--text);
+  font-size:14px;cursor:pointer;outline:none;max-width:100%}
+.selct:focus{border-color:var(--leaf)}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--surface-2);border:1px solid var(--line-2);border-radius:var(--r-md);
+  padding:10px 14px;font-size:14px;font-weight:600;cursor:pointer;color:var(--text)}
+.btn:hover{border-color:var(--leaf)}
+.btn[aria-pressed=true]{background:rgba(76,193,123,.14);border-color:var(--leaf)}
+.btn svg{width:16px;height:16px}
+.btn-quiet{background:none}
+.tablewrap{border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;background:var(--surface)}
+.tscroll{overflow:auto;max-height:680px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+thead th{position:sticky;top:0;z-index:2;background:var(--surface-2);text-align:left;font-weight:600;color:var(--text-dim);
+  padding:0;font-size:12.5px;white-space:nowrap;border-bottom:1px solid var(--line-2)}
+thead th button{all:unset;display:block;width:100%;padding:12px 12px;cursor:pointer;box-sizing:border-box}
+thead th button:focus-visible{outline:2px solid var(--leaf);outline-offset:-2px}
+thead th.num button{text-align:right}
+thead th .ar{opacity:.45;font-size:10px;margin-left:3px}
+thead th[aria-sort] .ar{opacity:1;color:var(--leaf)}
+thead th.plain{padding:12px}
+tbody td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tbody tr:hover{background:var(--surface-2)}
+tbody tr:last-child td{border-bottom:none}
+.minibar{height:6px;width:64px;border-radius:99px;background:var(--surface-3);overflow:hidden;display:inline-block;vertical-align:middle;margin-right:8px}
+.minibar i{display:block;height:100%;background:var(--v-aceit);border-radius:99px}
+.star{background:none;border:none;cursor:pointer;color:var(--text-faint);width:30px;height:30px;border-radius:7px;display:grid;place-items:center}
+.star:hover{color:var(--grain);background:var(--surface-3)}
+.star[aria-pressed=true]{color:var(--grain)}
+.star svg{width:17px;height:17px}
+.tcount{font-size:13px;color:var(--text-faint);margin-top:10px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center}
+.pager{display:flex;gap:6px;align-items:center}
+.pager button{background:var(--surface);border:1px solid var(--line-2);border-radius:8px;padding:6px 11px;font-size:13px;cursor:pointer;color:var(--text)}
+.pager button:disabled{opacity:.4;cursor:default}
+.pager span{font-size:13px;color:var(--text-dim);padding:0 6px}
+
+/* ===== OPCOES ACOMPANHADAS ===== */
+.pins{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px;margin-top:22px}
+.pins[hidden]{display:none}
+.pin{background:var(--surface);border:1px solid var(--line-2);border-left:3px solid var(--grain);border-radius:var(--r-md);padding:12px 14px;
+  text-align:left;cursor:pointer;display:block;width:100%}
+.pin:hover{background:var(--surface-2)}
+.pin small{display:block;font-size:12px;color:var(--text-faint)}
+.pin>b{display:block;font-weight:600;margin:1px 0 3px}
+.pin span b{color:var(--grain);font-weight:600}
+.pin span{font-size:13px;color:var(--text-dim)}
+
+/* ===== CARGOS ===== */
+.cargo-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cargo{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:18px}
+.cargo .tag{font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px}
+.cargo .big{font-family:var(--display);font-size:34px;font-weight:700;letter-spacing:-.02em;margin:8px 0 2px;line-height:1}
+.cargo .of{font-size:13px;color:var(--text-dim);margin-bottom:12px}
+.cargo dl{display:grid;grid-template-columns:1fr auto;gap:5px 10px;font-size:13px;margin-top:14px}
+.cargo dt{color:var(--text-faint)} .cargo dd{text-align:right;font-weight:600}
+
+/* ===== MAPA / UNIDADES ===== */
+.mapabox{max-width:620px;margin:0 auto;min-height:200px}
+.mapabox svg{width:100%;height:auto;display:block}
+.mapabox path{stroke:var(--bg-2);stroke-width:.7}
+.mapabox path:hover{stroke:var(--text);stroke-width:1.2}
+.maplegend{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-faint);margin-top:12px;flex-wrap:wrap}
+.legbar{width:120px;height:8px;border-radius:99px;background:linear-gradient(90deg,hsl(146,45%,20%),hsl(146,55%,58%))}
+.unit{display:grid;grid-template-columns:28px minmax(0,1fr) 140px 42px;gap:12px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.unit:last-child{border:none}
+.unit .rk{font-size:13px;color:var(--text-faint)}
+.unit .nm{font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.unit .ct{font-size:14px;font-weight:600;text-align:right}
+.rankscroll{max-height:470px;overflow:auto;padding-right:4px}
+
+/* ===== AVISOS / METODO ===== */
+.notice{background:var(--surface-2);border:1px solid var(--line-2);border-left:3px solid var(--grain);border-radius:var(--r-md);
+  padding:13px 16px;font-size:13.5px;color:var(--text-dim);margin-top:18px;display:flex;gap:11px;align-items:flex-start}
+.notice svg{width:17px;height:17px;color:var(--grain);flex-shrink:0;margin-top:2px}
+.notice.err{border-left-color:var(--clay)} .notice.err svg{color:var(--clay)}
+.metodo{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px 32px;font-size:14px;color:var(--text-dim)}
+.metodo b{color:var(--text);font-weight:600;display:block;margin-bottom:3px}
+
+/* ===== FICHA DA OPCAO ===== */
+dialog#opDlg{margin:auto;width:min(880px,calc(100% - 24px));max-height:calc(100% - 32px);background:var(--bg-2);color:var(--text);
+  border:1px solid var(--line-2);border-radius:16px;padding:0;box-shadow:0 30px 80px -20px rgba(0,0,0,.9)}
+dialog#opDlg::backdrop{background:rgba(3,7,5,.72);backdrop-filter:blur(3px)}
+.dlg-head{position:sticky;top:0;z-index:3;display:flex;align-items:center;gap:12px;padding:14px 18px;background:var(--bg-2);border-bottom:1px solid var(--line)}
+.dlg-head .tag-cargo{font-weight:600}
+.dlg-head .x{margin-left:auto;width:34px;height:34px;border-radius:9px;border:1px solid var(--line-2);background:var(--surface);cursor:pointer;font-size:20px;line-height:1}
+.dlg-body{padding:20px 22px 24px}
+.dlg-body h2{font-family:var(--display);font-weight:800;font-size:clamp(22px,3.4vw,30px);letter-spacing:-.02em;line-height:1.1}
+.dlg-body .area{color:var(--text-dim);margin-top:4px}
+.dlg-falta{font-family:var(--display);font-weight:700;font-size:20px;margin:18px 0 10px}
+.dlg-falta em{font-style:normal;color:var(--grain)}
+.dlg-cells{gap:4px;cursor:default}
+.dlg-cells i{width:16px;height:16px;border-radius:3px}
+.dlg-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0}
+.dlg-stats div{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:10px 12px}
+.dlg-stats b{display:block;font-family:var(--display);font-size:22px;font-weight:700}
+.dlg-stats span{font-size:12.5px;color:var(--text-faint)}
+.chamou{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 4px}
+.chamou span{background:var(--surface);border:1px solid var(--line-2);border-radius:99px;padding:5px 12px;font-size:13.5px}
+.chamou b{font-weight:700}
+.dlg-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dlg-body h3{font-family:var(--display);font-weight:700;font-size:16px;margin-top:22px}
+.dlg-body h3 + p{font-size:13px;color:var(--text-faint);margin-bottom:8px}
+tr.me td{background:rgba(227,172,69,.10)}
+
+/* ===== RODAPE / TOAST ===== */
+footer{border-top:1px solid var(--line);margin-top:24px;padding:26px 0 54px;color:var(--text-faint);font-size:13px}
+footer a{color:var(--leaf)}
+footer .fl{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:center;justify-content:space-between}
+.dev{display:inline-flex;align-items:center;gap:8px;color:var(--text-dim)!important;font-weight:600;text-decoration:none}
 .dev:hover{color:var(--text)!important}
 .dev b{color:var(--text)}
 .dev svg{width:18px;height:18px;fill:#0a66c2;flex:none}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);z-index:200;background:var(--surface-2);
+  border:1px solid var(--leaf);color:var(--text);padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:600;
+  box-shadow:0 10px 30px -10px rgba(0,0,0,.7);opacity:0;pointer-events:none;transition:.3s}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
+/* ===== RESPONSIVO ===== */
+@media(max-width:1080px){
+  .stats,.stats.five{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stat:nth-child(4){border-left:none}
+  .stat:nth-child(n+4){border-top:1px solid var(--line)}
+  .cargo-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .mud{grid-template-columns:140px minmax(0,1fr) 110px 90px 46px}
+  .mud .m-cargo,.mud .m-und{display:none}
+}
 @media(max-width:860px){
-  .g-2,.g-2b{grid-template-columns:1fr}
-  .hero{padding:32px 0 18px}
-  .live{gap:9px}
-  .live-txt{font-size:11px}
-  .live-txt .upd{display:none}
-  .unit .ubar{width:90px}
+  .wrap{padding:0 16px}
+  .lead{grid-template-columns:1fr;padding-top:26px}
+  .g-2{grid-template-columns:1fr}
+  .metodo{grid-template-columns:1fr}
+  .trow{grid-template-columns:1fr;gap:8px}
+  .seal .when{display:none}
+  .dlg-stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media(max-width:720px){
+  .stats,.stats.five{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .stat{border-left:none!important;border-top:1px solid var(--line)}
+  .stat:nth-child(-n+2){border-top:none}
+  .stat:nth-child(even){border-left:1px solid var(--line)!important}
+  .stat .val{font-size:24px}
+  .cargo-grid{grid-template-columns:1fr}
+  .opbtn{grid-template-columns:minmax(0,1fr) auto;gap:8px 14px}
+  .opbtn .opbar{grid-column:1/-1;grid-row:2}
+  .mud{grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;padding:10px 2px}
+  .mud .m-nome{grid-column:1/-1;grid-row:1;font-weight:600}
+  .mud .m-st{grid-row:2} .mud .hora{grid-row:2}
+  .mud .m-de{grid-column:1/-1;grid-row:3}
+  .mud .m-op{grid-column:1/-1;grid-row:4;font-size:13px;color:var(--text-dim)}
+  .unit{grid-template-columns:24px minmax(0,1fr) 70px 36px}
+  .toolbar .field{flex:1 1 100%}
+  .toolbar .selct{flex:1 1 calc(50% - 5px);min-width:0}
+  .toolbar .btn{flex:1 1 calc(50% - 5px);justify-content:center}
+  /* tabela vira lista de fichas */
+  .rt thead{display:none}
+  .rt,.rt tbody,.rt tr,.rt td{display:block}
+  .tscroll{max-height:none}
+  .rt tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 14px;padding:12px 14px;border-bottom:1px solid var(--line)}
+  .rt tbody tr:last-child{border-bottom:none}
+  .rt td{padding:0;border:none;text-align:left!important;font-size:13.5px}
+  .rt td[data-l]::before{content:attr(data-l);display:block;font-size:11.5px;color:var(--text-faint);font-weight:500}
+  .rt td.wide{grid-column:1/-1}
+  .rt td.lead-cell{grid-column:1/-1;font-size:15px;font-weight:600}
+  .rt td.star-cell{position:absolute;right:8px}
+  .rt tr{position:relative}
+  .rt td.empty{grid-column:1/-1}
+  .rt .subop{white-space:normal;max-width:none}
+  .dlg-body{padding:16px}
+  .dlg-cells i{width:13px;height:13px}
+  .cells i{width:8px;height:8px}
+  .sec-head .hint{margin-left:0;width:100%}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
 }
 </style>
 </head>
 <body>
 <div class="topbar"><div class="wrap topbar-in">
-  <div class="brand"><img class="logo-img" src="embrapa-logo.png" alt="EMBRAPA" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://www.embrapa.br/image/layout_set_logo?img_id=1343656';}else{this.outerHTML='&lt;div class=&quot;logo&quot;&gt;E&lt;/div&gt;';}"><div>Concurso 2025<small>Painel de Convocações</small></div></div>
-  <div class="live">
-    <span class="dot"></span>
-    <span class="live-txt"><span class="upd">Atualizado em <b id="lastUpdate">—</b> · </span><span id="fresh"></span></span>
+  <a class="brand" href="#visao"><img class="logo-img" src="embrapa-logo.png" alt="EMBRAPA" onerror="if(!this.dataset.f){this.dataset.f=1;this.src='https://www.embrapa.br/image/layout_set_logo?img_id=1343656';}else{this.outerHTML='&lt;div class=&quot;logo&quot;&gt;E&lt;/div&gt;';}"><span>Concurso 2025<small>Painel de Convocações</small></span></a>
+  <div class="seal" id="seal" data-state="ok" role="note"><span class="dot" aria-hidden="true"></span><span><span id="fresh">carregando…</span><span class="when"> · <b id="lastUpdate">—</b></span></span></div>
+</div></div>
+
+<nav class="tabs" aria-label="Seções do painel"><div class="wrap tabs-in" id="tabs" role="tablist">
+  <button class="tab" role="tab" id="t-visao" data-t="visao" aria-controls="s-visao">Visão geral</button>
+  <button class="tab" role="tab" id="t-opcoes" data-t="opcoes" aria-controls="s-opcoes">Vagas por opção</button>
+  <button class="tab" role="tab" id="t-convocados" data-t="convocados" aria-controls="s-convocados">Convocados</button>
+  <button class="tab" role="tab" id="t-cargos" data-t="cargos" aria-controls="s-cargos">Por cargo</button>
+  <button class="tab" role="tab" id="t-ritmo" data-t="ritmo" aria-controls="s-ritmo">Linha do tempo</button>
+  <button class="tab" role="tab" id="t-unidades" data-t="unidades" aria-controls="s-unidades">Unidades</button>
+  <button class="tab" role="tab" id="t-projecoes" data-t="projecoes" aria-controls="s-projecoes">Projeções</button>
+</div></nav>
+
+<main class="wrap" id="main">
+
+<!-- ========== VISAO GERAL ========== -->
+<section class="section" id="s-visao" role="tabpanel" aria-labelledby="t-visao">
+  <div class="lead">
+    <div>
+      <h1 id="heroTitle">Carregando as vagas do edital…</h1>
+      <p id="heroSub">Um momento: lendo a última coleta do painel oficial.</p>
+    </div>
+    <div class="finder" id="finder">
+      <label for="q">Procure sua opção ou seu nome</label>
+      <div class="field">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+        <input id="q" type="search" autocomplete="off" spellcheck="false" placeholder="Código, subárea, área ou nome"
+          role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="qList">
+        <button type="button" class="clr" aria-label="Limpar busca">×</button>
+      </div>
+      <div class="sugg" id="qList" role="listbox" aria-label="Resultados" hidden></div>
+      <small id="finderHint">A ficha da opção mostra as vagas, quem foi chamado e até que colocação a lista já andou.</small>
+    </div>
   </div>
-</div></div>
 
-<div class="tabs"><div class="wrap tabs-in" id="tabs">
-  <button class="tab active" data-t="overview">Visão Geral</button>
-  <button class="tab" data-t="cargo">Por Cargo</button>
-  <button class="tab" data-t="timeline">Linha do Tempo</button>
-  <button class="tab" data-t="opcoes">Vagas por Opção</button>
-  <button class="tab" data-t="unidades">Unidades</button>
-  <button class="tab" data-t="projecao">Projeções</button>
-  <button class="tab" data-t="pessoas">Convocados</button>
-</div></div>
+  <div class="pins" id="pins" hidden aria-label="Opções que você acompanha"></div>
 
-<div class="wrap">
+  <div class="talhao" aria-labelledby="talhaoTitle">
+    <h2 class="sr" id="talhaoTitle">Cada vaga do edital, por cargo</h2>
+    <div id="talhao"></div>
+    <div class="tleg" aria-hidden="true">
+      <span><i class="v0"></i>Contratado</span>
+      <span><i class="v1"></i>Aceitou, a contratar</span>
+      <span><i class="v2"></i>Convocado, aguardando resposta</span>
+      <span><i class="v3"></i>Vaga sem ninguém</span>
+      <span class="mut">Cada quadrado é uma vaga. Toque para abrir a opção.</span>
+    </div>
+  </div>
 
-<!-- HERO -->
-<div class="hero">
-  <h1>Acompanhe cada <span class="hl">convocação</span> do Concurso EMBRAPA 2025</h1>
-  <p>Tudo o que o concurseiro precisa em um só lugar: ritmo de chamadas, contratações por cargo, vagas em aberto, desistências, projeção de término e a situação detalhada de cada uma das opções de vaga.</p>
-  <div class="hero-meta" id="heroMeta"></div>
-</div>
+  <div class="stats" id="stats"></div>
 
-<!-- ========== OVERVIEW ========== -->
-<section class="section active" id="s-overview">
-  <div class="kpis" id="kpiGrid"></div>
+  <div class="sec-head"><h2>Onde ainda há vaga</h2><div class="hint" id="abertasHint"></div></div>
+  <div id="abertas"></div>
 
-  <div class="sec-head"><h2>Mudanças recentes</h2><div class="ln"></div><div class="hint" id="mudHint"></div></div>
+  <div class="sec-head"><h2>Mudanças recentes</h2><div class="hint" id="mudHint"></div></div>
   <div class="card" id="mudancas"></div>
 
-  <div class="sec-head"><h2>Como está o preenchimento</h2><div class="ln"></div><div class="hint">vagas previstas no edital</div></div>
-  <div class="grid g-2">
+  <div class="grid g-2" style="margin-top:16px">
     <div class="card">
-      <h3>Funil de convocações</h3>
-      <div class="desc">Do total chamado até a contratação efetiva</div>
-      <div class="chart-box" style="height:230px"><canvas id="funnelChart"></canvas></div>
+      <h3>Situação das convocações</h3>
+      <div class="desc">Cada convocação na situação em que está hoje</div>
+      <div id="statusBars"></div>
     </div>
     <div class="card">
-      <h3>Situação dos convocados</h3>
-      <div class="desc">Distribuição por status atual</div>
-      <div class="chart-box" style="height:200px"><canvas id="statusChart"></canvas></div>
-      <div class="legend" id="statusLegend"></div>
+      <h3>Convocações por lista</h3>
+      <div class="desc">Ampla concorrência e reserva de vagas</div>
+      <div id="cotaBars"></div>
     </div>
   </div>
 
-  <div class="sec-head"><h2>Progresso geral por cargo</h2><div class="ln"></div></div>
-  <div class="card" id="overallBars"></div>
-
-  <div class="sec-head"><h2>Convocações por cota</h2><div class="ln"></div><div class="hint">ampla concorrência e reserva de vagas</div></div>
-  <div class="card" id="cotaBars"></div>
-</section>
-
-<!-- ========== CARGO ========== -->
-<section class="section" id="s-cargo">
-  <div class="sec-head"><h2>Panorama por cargo</h2><div class="ln"></div><div class="hint">% de vagas já contratadas</div></div>
-  <div class="cargo-grid" id="cargoCards"></div>
-
-  <div class="grid g-2b" style="margin-top:16px">
-    <div class="card">
-      <h3>Contratados × vagas em aberto</h3>
-      <div class="desc">Quanto falta para fechar cada cargo</div>
-      <div class="chart-box" style="height:280px"><canvas id="cargoStackChart"></canvas></div>
-    </div>
-    <div class="card">
-      <h3>Taxa de desistência por cargo</h3>
-      <div class="desc">Percentual de convocados que desistiram ou foram excluídos</div>
-      <div class="chart-box" style="height:280px"><canvas id="desistChart"></canvas></div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== TIMELINE ========== -->
-<section class="section" id="s-timeline">
-  <div class="sec-head"><h2>Ritmo de convocações</h2><div class="ln"></div><div class="hint">por semana ISO</div></div>
-  <div class="card">
-    <h3>Convocados por semana</h3>
-    <div class="desc">Volume de novas chamadas a cada semana desde o início</div>
-    <div class="chart-box" style="height:300px"><canvas id="weeklyChart"></canvas></div>
-  </div>
-
-  <div class="grid g-2b" style="margin-top:16px">
-    <div class="card">
-      <h3>Contratações por mês</h3>
-      <div class="desc">Efetivações concluídas mês a mês</div>
-      <div class="chart-box" style="height:260px"><canvas id="monthlyChart"></canvas></div>
-    </div>
-    <div class="card">
-      <h3>Velocidade diária recente</h3>
-      <div class="desc">Convocados/dia e médias móveis (5 e 10 dias)</div>
-      <div class="chart-box" style="height:260px"><canvas id="velocityChart"></canvas></div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:16px">
-    <h3>% preenchido por mês</h3>
-    <div class="desc">Avanço acumulado do preenchimento das vagas do edital</div>
-    <div class="chart-box" style="height:260px"><canvas id="fillChart"></canvas></div>
+  <div class="sec-head" id="como"><h2>Como contamos</h2></div>
+  <div class="metodo">
+    <div><b>Vaga ocupada</b>Quem está como Contratado ou Aceitou (será contratado no primeiro dia útil do mês seguinte), até o número de vagas de cada opção. Uma opção com mais chamados que vagas não preenche vaga de outra.</div>
+    <div><b>Vaga em aberto</b>Vaga sem ninguém contratado ou com aceite. Se já há alguém convocado esperando para responder, ela aparece como "em chamada": a vaga só conta como ocupada depois do aceite.</div>
+    <div><b>Desistência</b>Convocações que terminaram em Desistente, Desclassificado ou Não se manifestou. A mesma pessoa pode ter mais de uma convocação, cada uma com situação própria.</div>
   </div>
 </section>
 
 <!-- ========== OPCOES ========== -->
-<section class="section" id="s-opcoes">
-  <div class="sec-head"><h2>Situação de cada opção de vaga</h2><div class="ln"></div><div class="hint" id="opCount"></div></div>
+<section class="section" id="s-opcoes" role="tabpanel" aria-labelledby="t-opcoes" hidden>
+  <div class="sec-head"><h2>Situação de cada opção de vaga</h2><div class="hint" id="opCount"></div></div>
   <div class="toolbar">
-    <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="opSearch" placeholder="Buscar por código, cargo, área ou subárea…">
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="opSearch" type="search" autocomplete="off" placeholder="Código, cargo, área ou subárea" aria-label="Buscar opção">
+      <button type="button" class="clr" aria-label="Limpar busca">×</button>
     </div>
-    <select class="selct" id="opCargo"><option value="">Todos os cargos</option></select>
-    <select class="selct" id="opArea"><option value="">Todas as áreas</option></select>
-    <select class="selct" id="opStatus">
+    <select class="selct" id="opCargo" aria-label="Cargo"><option value="">Todos os cargos</option></select>
+    <select class="selct" id="opArea" aria-label="Área"><option value="">Todas as áreas</option></select>
+    <select class="selct" id="opStatus" aria-label="Situação">
       <option value="">Qualquer situação</option>
-      <option value="open">Com vagas em aberto</option>
-      <option value="full">100% preenchidas</option>
-      <option value="contracting">Em contratação</option>
+      <option value="open">Com vaga em aberto</option>
+      <option value="calling">Com convocado aguardando resposta</option>
+      <option value="full">Todas as vagas ocupadas</option>
+      <option value="pins">Só as que acompanho</option>
     </select>
   </div>
-  <div class="tablewrap"><div class="tscroll"><table id="opTable">
+  <div class="tablewrap"><div class="tscroll"><table class="rt" id="opTable">
+    <caption class="sr">Opções de vaga do edital</caption>
     <thead><tr id="opHead"></tr></thead>
     <tbody id="opBody"></tbody>
   </table></div></div>
   <div class="tcount" id="opTotals"></div>
 </section>
 
-<!-- ========== UNIDADES ========== -->
-<section class="section" id="s-unidades">
-  <div class="sec-head"><h2>Convocações pelo Brasil</h2><div class="ln"></div><div class="hint" id="mapHint">por estado de lotação</div></div>
-  <div class="card"><div id="mapaBox" class="mapabox"></div><div class="maplegend" id="mapLegend"></div></div>
-
-  <div class="sec-head"><h2>Ranking de unidades de lotação</h2><div class="ln"></div><div class="hint">por nº de convocados</div></div>
-  <div class="grid g-2">
-    <div class="card" id="unitRank"></div>
-    <div class="card">
-      <h3>Top 12 unidades</h3>
-      <div class="desc">Convocados x já contratados</div>
-      <div class="chart-box" style="height:420px"><canvas id="unitChart"></canvas></div>
-    </div>
-  </div>
-</section>
-
-<!-- ========== PROJECAO ========== -->
-<section class="section" id="s-projecao">
-  <div class="sec-head"><h2>Para onde caminha o concurso</h2><div class="ln"></div><div class="hint">estimativas com base no ritmo atual</div></div>
-  <div class="kpis" id="projKpis"></div>
-  <div class="card" style="margin-top:16px">
-    <h3>Trajetória até o preenchimento total</h3>
-    <div class="desc">Acumulado de contratações e estimativa de conclusão mantido o ritmo recente</div>
-    <div class="chart-box" style="height:320px"><canvas id="projChart"></canvas></div>
-  </div>
-  <div class="notice">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
-    <div>As projeções são <b>estimativas estatísticas</b> baseadas na média móvel de convocações dos últimos dias e não representam compromisso oficial da EMBRAPA. O ritmo real depende de novas autorizações de contratação e do calendário interno do órgão.</div>
-  </div>
-</section>
-
-<!-- ========== PESSOAS ========== -->
-<section class="section" id="s-pessoas">
-  <div class="sec-head"><h2>Convocados</h2><div class="ln"></div><div class="hint" id="pCount"></div></div>
+<!-- ========== CONVOCADOS ========== -->
+<section class="section" id="s-convocados" role="tabpanel" aria-labelledby="t-convocados" hidden>
+  <div class="sec-head"><h2>Convocados</h2><div class="hint" id="pCount"></div></div>
   <div class="toolbar">
-    <div class="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
-      <input id="pSearch" placeholder="Buscar por nome, opção ou unidade…">
+    <div class="field">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      <input id="pSearch" type="search" autocomplete="off" placeholder="Nome, código da opção, subárea, unidade ou cidade" aria-label="Buscar convocado">
+      <button type="button" class="clr" aria-label="Limpar busca">×</button>
     </div>
-    <select class="selct" id="pStatus"><option value="">Qualquer status</option></select>
-    <select class="selct" id="pLimit"><option value="200">200 resultados</option><option value="500">500</option><option value="2000">Todos</option></select>
+    <select class="selct" id="pCargo" aria-label="Cargo"><option value="">Todos os cargos</option></select>
+    <select class="selct" id="pStatus" aria-label="Situação"><option value="">Qualquer situação</option></select>
+    <select class="selct" id="pCota" aria-label="Lista"><option value="">Todas as listas</option></select>
+    <select class="selct" id="pUnidade" aria-label="Unidade"><option value="">Todas as unidades</option></select>
+    <button type="button" class="btn btn-quiet" id="pClear">Limpar filtros</button>
   </div>
-  <div class="tablewrap"><div class="tscroll"><table id="pTable">
-    <thead><tr>
-      <th data-k="col">Colocação</th><th data-k="nome">Nome</th><th data-k="opcao">Opção</th>
-      <th data-k="status">Status</th><th data-k="unidade">Unidade</th><th data-k="lotacao">Lotação</th>
-      <th data-k="alterado_em">Alterado em</th>
-    </tr></thead>
+  <div class="tablewrap"><div class="tscroll"><table class="rt" id="pTable">
+    <caption class="sr">Lista de convocações</caption>
+    <thead><tr id="pHead"></tr></thead>
     <tbody id="pBody"></tbody>
   </table></div></div>
-  <div class="tcount" id="pTotals"></div>
+  <div class="tcount"><span id="pTotals"></span><div class="pager" id="pPager"></div></div>
+</section>
+
+<!-- ========== CARGOS ========== -->
+<section class="section" id="s-cargos" role="tabpanel" aria-labelledby="t-cargos" hidden>
+  <div class="sec-head"><h2>Panorama por cargo</h2><div class="hint">vagas ocupadas sobre as vagas do edital</div></div>
+  <div class="cargo-grid" id="cargoCards"></div>
+  <div class="grid g-2" style="margin-top:16px">
+    <div class="card">
+      <h3>Vagas de cada cargo</h3>
+      <div class="desc">Contratadas, com aceite, em chamada e sem ninguém</div>
+      <div class="chart-box" style="height:280px"><canvas id="cargoStackChart" role="img" aria-label="Vagas de cada cargo por situação"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Desistência por cargo</h3>
+      <div class="desc">Convocações que terminaram em desistência, desclassificação ou sem resposta</div>
+      <div class="chart-box" style="height:280px"><canvas id="desistChart" role="img" aria-label="Taxa de desistência por cargo"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== LINHA DO TEMPO ========== -->
+<section class="section" id="s-ritmo" role="tabpanel" aria-labelledby="t-ritmo" hidden>
+  <div class="sec-head"><h2>Ritmo de convocações</h2><div class="hint" id="ritmoHint"></div></div>
+  <div class="card">
+    <h3>Convocações por semana</h3>
+    <div class="desc">Novas chamadas a cada semana desde o início, semanas sem chamada incluídas</div>
+    <div class="chart-box" style="height:300px"><canvas id="weeklyChart" role="img" aria-label="Convocações por semana"></canvas></div>
+  </div>
+  <div class="grid g-2" style="margin-top:16px">
+    <div class="card">
+      <h3>Contratações por mês</h3>
+      <div class="desc">Efetivações concluídas mês a mês</div>
+      <div class="chart-box" style="height:260px"><canvas id="monthlyChart" role="img" aria-label="Contratações por mês"></canvas></div>
+    </div>
+    <div class="card">
+      <h3>Convocações por dia, últimos 15 dias</h3>
+      <div class="desc">Com médias móveis de 5 e 10 dias</div>
+      <div class="chart-box" style="height:260px"><canvas id="velocityChart" role="img" aria-label="Convocações por dia nos últimos 15 dias"></canvas></div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:16px">
+    <h3>Contratados acumulados, em % das vagas</h3>
+    <div class="desc">Quanto das vagas do edital já tinha contratação ao fim de cada mês</div>
+    <div class="chart-box" style="height:260px"><canvas id="fillChart" role="img" aria-label="Percentual acumulado de vagas com contratação"></canvas></div>
+  </div>
+</section>
+
+<!-- ========== UNIDADES ========== -->
+<section class="section" id="s-unidades" role="tabpanel" aria-labelledby="t-unidades" hidden>
+  <div class="sec-head"><h2>Convocações pelo Brasil</h2><div class="hint">por estado de lotação</div></div>
+  <div class="card"><div id="mapaBox" class="mapabox"></div><div class="maplegend" id="mapLegend"></div></div>
+  <div class="sec-head"><h2>Unidades de lotação</h2><div class="hint">por número de convocações</div></div>
+  <div class="grid g-2">
+    <div class="card"><h3>Todas as unidades</h3><div class="desc" id="unitDesc"></div><div class="rankscroll" id="unitRank"></div></div>
+    <div class="card">
+      <h3>As 12 com mais convocações</h3>
+      <div class="desc">Convocações e contratações em cada uma</div>
+      <div class="chart-box" style="height:440px"><canvas id="unitChart" role="img" aria-label="As 12 unidades com mais convocações"></canvas></div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== PROJECOES ========== -->
+<section class="section" id="s-projecoes" role="tabpanel" aria-labelledby="t-projecoes" hidden>
+  <div class="sec-head"><h2>Para onde caminha o concurso</h2><div class="hint">estimativa pelo ritmo recente</div></div>
+  <div class="stats five" id="projStats" style="margin-top:0"></div>
+  <div class="card" style="margin-top:16px">
+    <h3>Trajetória até ocupar todas as vagas</h3>
+    <div class="desc">Contratações acumuladas e a estimativa, se o ritmo recente se mantiver</div>
+    <div class="chart-box" style="height:320px"><canvas id="projChart" role="img" aria-label="Contratações acumuladas e projeção"></canvas></div>
+  </div>
+  <div class="notice">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
+    <div>As projeções são <b>estimativas estatísticas</b>: usam a média de convocações dos últimos 10 dias e descontam a taxa de desistência, porque nem toda convocação vira vaga ocupada. Não representam compromisso da EMBRAPA; o ritmo real depende de novas autorizações de contratação e do calendário do órgão.</div>
+  </div>
 </section>
 
 <footer><div class="fl">
   <div>Painel independente de acompanhamento, baseado no painel público oficial de convocações da EMBRAPA. Não é um canal oficial da EMBRAPA.</div>
-  <div>Fonte de dados: <a id="srcLink" href="#" target="_blank" rel="noopener">painel oficial da EMBRAPA</a></div>
+  <div>Fonte de dados: <a id="srcLink" href="#" target="_blank" rel="noopener">painel oficial da EMBRAPA</a> · <a href="#como">como contamos</a></div>
   <a class="dev" href="https://www.linkedin.com/in/alexandereis/" target="_blank" rel="noopener" aria-label="LinkedIn de Alexander Reis">
     <span>Desenvolvido por <b>Alexander Reis</b></span>
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12zM6.81 20.45H3.86V9h2.95v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>
   </a>
 </div></footer>
-</div>
+</main>
+
+<dialog id="opDlg" aria-labelledby="dlgTitle">
+  <div class="dlg-head"><span id="dlgCargo"></span><span class="mut code" id="dlgCode"></span>
+    <button type="button" class="x" id="dlgClose" aria-label="Fechar">×</button></div>
+  <div class="dlg-body" id="dlgBody"></div>
+</dialog>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<noscript><div class="wrap"><div class="notice err">Este painel precisa de JavaScript para mostrar os dados.</div></div></noscript>
+
 <script>
+'use strict';
 /* ============ DADOS ============ */
-/* Fonte: ./data/data.json gerado pelo coletor proprio e publicado junto ao site.
-   Mesma origem: sem CORS, sempre o dado mais recente que o pipeline publicou. */
-let DATA = null;
-const C = {green:'#3ee06f',greenDeep:'#0f9e4a',wheat:'#e9b24c',cyan:'#48d4dd',blue:'#6ea8fe',coral:'#ff6f6f',violet:'#bd9bf2',gray:'#7b8a7c',grid:'rgba(180,220,180,.08)',text:'#90a892'};
-const STATUS_COLOR={'Contratado':C.green,'Aceitou':C.cyan,'Em contratação':C.wheat,'Convocado':C.blue,'Aguardando aceite':C.blue,'Desistente':C.coral,'Desclassificado':C.gray,'Não se manifestou':C.violet,'Nao se manifestou':C.violet};
-// A fonte usa variantes ("Aceitou subjudice", "Contratado subjudice"). Sem
-// esse fallback elas caíam todas em cinza, como se fossem desclassificadas.
-function corStatus(st){
-  if(STATUS_COLOR[st])return STATUS_COLOR[st];
+/* Fonte: ./data/data.json gerado pelo coletor e publicado junto ao site. */
+let DATA=null, M=null;
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// Todo texto que vem da fonte passa por aqui antes de entrar no HTML.
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>(n==null||isNaN(n)?'—':Number(n).toLocaleString('pt-BR'));
+const dec=(n,d=1)=>(n==null||isNaN(n)?'—':Number(n).toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d}));
+const pct=(n,d=1)=>(n==null||isNaN(n)?'—':dec(n,d)+'%');
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const plural=(n,um,varios)=>n===1?um:varios;
+const REDUCED=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const C={leaf:'#4cc17b',contr:'#2f8f58',aceit:'#4cc17b',cham:'#9be9b6',aberta:'#e3ac45',grain:'#e3ac45',clay:'#e2685a',sky:'#6aa7f5',
+  violet:'#a08be8',stone:'#7d8a80',grid:'rgba(190,230,200,.08)',text:'#a3b4a6',surface3:'#223429'};
+
+async function loadData(){
+  const r=await fetch('./data/data.json?t='+Date.now(),{cache:'no-store'});
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  return r.json();
+}
+
+/* ============ SITUACAO / CARGO / LISTA ============ */
+function balde(st){
   const t=(st||'').toLowerCase();
-  if(t.includes('contratado'))return C.green;
-  if(t.includes('aceitou'))return C.cyan;
-  if(t.includes('convocad'))return C.blue;
-  if(t.includes('desisten'))return C.coral;
-  if(t.includes('desclassific'))return C.gray;
-  if(t.includes('manifest'))return C.violet;
-  return C.gray;
+  if(t.includes('contratado'))return 'contratado';
+  if(t.includes('aceitou'))return 'aceitou';
+  if(t.includes('convocad')||t.includes('reconvocad'))return 'chamada';
+  if(t.includes('desisten'))return 'desistente';
+  if(t.includes('desclassific'))return 'desclassificado';
+  if(t.includes('manifest'))return 'semresposta';
+  return 'outro';
 }
-const CARGO_COLOR={'Pesquisador':C.green,'Analista':C.cyan,'Técnico':C.wheat,'Tecnico':C.wheat,'Assistente':C.violet};
-const fmt=n=>(n==null?'—':Number(n).toLocaleString('pt-BR'));
-async function loadData(){const r=await fetch('./data/data.json?t='+Date.now(),{cache:'no-store'});if(!r.ok)throw new Error('HTTP '+r.status);return r.json();}
+const BALDE_COR={contratado:C.contr,aceitou:C.aceit,chamada:C.cham,desistente:C.clay,desclassificado:C.stone,semresposta:C.violet,outro:C.stone};
+const corStatus=st=>BALDE_COR[balde(st)];
+const stChip=st=>`<span class="st" style="--c:${corStatus(st)}">${esc(st)}</span>`;
 
-/* ============ RENDER ============ */
-Chart.defaults.font.family="'IBM Plex Sans',sans-serif";
-Chart.defaults.font.size=12;
-Chart.defaults.color=C.text;
-Chart.defaults.plugins.legend.display=false;
+const CARGO_ORDEM=['pesquisador','analista','tecnico','assistente'];
+const CARGO_COR={pesquisador:'#338ced',analista:'#e76624',tecnico:'#00a888',assistente:'#d28e05'};
+const cargoCor=c=>CARGO_COR[norm(c)]||C.stone;
+const cargoOrd=c=>{const i=CARGO_ORDEM.indexOf(norm(c));return i<0?9:i;};
+const cargoTag=c=>`<span class="tag-cargo" style="--c:${cargoCor(c)}">${esc(c||'—')}</span>`;
+
+// A lista sai da colocacao ("10º AC", "REC 2º PCD", "1º PP" = PPP truncado).
+function cotaDe(col){
+  const s=String(col||'').toUpperCase();
+  if(s.includes('PPP'))return 'PPP';
+  if(s.includes('PCD')||s.includes('PNE'))return 'PCD';
+  if(/\bPP\b/.test(s))return 'PPP';
+  if(s.includes('AC'))return 'AC';
+  return 'Outros';
+}
+const COTA_ORD={AC:0,PPP:1,PCD:2,Outros:3};
+const COTA_LAB={AC:'Ampla concorrência',PPP:'Pretos, pardos e indígenas',PCD:'Pessoas com deficiência',Outros:'Outras listas'};
+const posDe=col=>{const m=String(col||'').match(/(\d+)/);return m?+m[1]:9999;};
+const semLocal=u=>!u||norm(u)==='nao informada';
+
+/* ============ VAGAS (mesma conta do coletor: transform._vagas_opcao) ============ */
+// Ocupa vaga quem esta Contratado ou Aceitou, ate o limite de vagas da opcao.
+// Convocado sem resposta ainda pode desistir: a vaga segue faltando, "em chamada".
+// O calculo local cobre um data.json gerado antes desses campos existirem.
+function vagasOpcao(o){
+  if(typeof o.faltam==='number'&&typeof o.ocupadas==='number')
+    return {...o,em_chamada:o.em_chamada||0,excedente:o.excedente||0};
+  const vagas=o.vagas||0, seg=(o.contratados||0)+(o.em_contratacao||0);
+  const ocupadas=Math.min(vagas,seg), faltam=vagas-ocupadas;
+  return {...o,ocupadas,faltam,em_chamada:Math.min(faltam,o.aguardando||0),excedente:Math.max(0,seg-vagas)};
+}
+const SOMAS=['vagas','ocupadas','faltam','em_chamada','opcoes_com_vaga','contratados','aceitaram','aguardando','convocados','desistencias'];
+function derive(){
+  const ops=(DATA.opcoes||[]).map(vagasOpcao);
+  const opmap={}; ops.forEach(o=>{opmap[o.opcao]=o;});
+  const pby={}; (DATA.pessoas||[]).forEach(p=>{(pby[p.opcao]=pby[p.opcao]||[]).push(p);});
+  const cg={};
+  ops.forEach(o=>{
+    const k=o.cargo||'—';
+    const c=cg[k]=cg[k]||Object.assign({cargo:k,ops:[]},...SOMAS.map(s=>({[s]:0})));
+    c.vagas+=o.vagas||0; c.ocupadas+=o.ocupadas; c.faltam+=o.faltam; c.em_chamada+=o.em_chamada;
+    if(o.faltam>0)c.opcoes_com_vaga++;
+    c.contratados+=o.contratados||0; c.aceitaram+=o.em_contratacao||0; c.aguardando+=o.aguardando||0;
+    c.convocados+=o.convocados||0; c.desistencias+=o.desistencias||0; c.ops.push(o);
+  });
+  const cargos=Object.values(cg).sort((a,b)=>cargoOrd(a.cargo)-cargoOrd(b.cargo));
+  const tot={}; SOMAS.forEach(s=>{tot[s]=cargos.reduce((t,c)=>t+c[s],0);});
+  const desist={}; (DATA.desistencias||[]).forEach(d=>{desist[norm(d.cargo)]=d;});
+  return {ops,opmap,pby,cargos,tot,desist};
+}
+
+/* ============ GRAFICOS ============ */
 const charts={};
-function mk(id,cfg){ if(charts[id])charts[id].destroy(); const el=document.getElementById(id); if(el)charts[id]=new Chart(el,cfg); }
-const gridX={grid:{color:C.grid,drawTicks:false},border:{display:false}};
-const gridY={grid:{color:C.grid,drawTicks:false},border:{display:false},beginAtZero:true};
+function setupChartDefaults(){
+  if(!window.Chart||setupChartDefaults.ok)return;
+  Chart.defaults.font.family="'IBM Plex Sans',system-ui,sans-serif";
+  Chart.defaults.font.size=12; Chart.defaults.color=C.text;
+  Chart.defaults.plugins.legend.display=false;
+  Chart.defaults.plugins.tooltip.backgroundColor='#18251d';
+  Chart.defaults.plugins.tooltip.borderColor='rgba(190,230,200,.17)';
+  Chart.defaults.plugins.tooltip.borderWidth=1;
+  Chart.defaults.plugins.tooltip.padding=10;
+  Chart.defaults.plugins.tooltip.titleColor='#e6efe7';
+  Chart.defaults.plugins.tooltip.bodyColor='#e6efe7';
+  if(REDUCED)Chart.defaults.animation=false;
+  setupChartDefaults.ok=true;
+}
+function mk(id,cfg){
+  if(!window.Chart)return;
+  setupChartDefaults();
+  if(charts[id])charts[id].destroy();
+  const el=document.getElementById(id); if(el)charts[id]=new Chart(el,cfg);
+}
+const gridX={grid:{display:false},border:{display:false}};
+const gridY={grid:{color:C.grid,drawTicks:false},border:{display:false},beginAtZero:true,ticks:{padding:8}};
+const legendBottom={display:true,position:'bottom',labels:{boxWidth:10,boxHeight:10,padding:14,usePointStyle:true,pointStyle:'rectRounded'}};
 
-const ICONS={
-  users:'<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/>',
-  check:'<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
-  hand:'<path d="M18 11V6a2 2 0 0 0-4 0M14 10V4a2 2 0 0 0-4 0v2M10 10.5V6a2 2 0 0 0-4 0v8"/><path d="M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"/>',
-  out:'<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5M21 12H9"/>',
-  cal:'<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
-  bolt:'<path d="M13 2 3 14h9l-1 8 10-12h-9z"/>',
-  clock:'<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
-  target:'<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>'
-};
-const ic=k=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">${ICONS[k]}</svg>`;
-
-function renderHero(){
-  const g=DATA.general, totalVagas=DATA.por_cargo.reduce((s,c)=>s+c.total,0);
-  document.getElementById('lastUpdate').textContent=(g.last_update||'').split(' - ')[0]||'—';
-  // selo de saude da coleta (cor do ponto + "coleta ha X")
-  try{
-    const ts=g.generated_ts, dot=document.querySelector('.dot');
-    if(ts&&dot){
-      const ageMin=(Date.now()/1000-ts)/60;
-      const cor=ageMin<90?C.green:(ageMin<360?C.wheat:C.coral);
-      let lbl;
-      if(ageMin<2)lbl='agora';else if(ageMin<60)lbl='há '+Math.round(ageMin)+' min';
-      else if(ageMin<2880)lbl='há '+Math.round(ageMin/60)+' h';else lbl='há '+Math.round(ageMin/1440)+' d';
-      dot.style.background=cor; dot.style.boxShadow='0 0 0 4px '+cor+'22';
-      const fr=document.getElementById('fresh');
-      if(fr)fr.textContent='coleta '+lbl;
-      const live=document.querySelector('.live'); if(live)live.title='Última coleta '+lbl+(ageMin>=360?' — possivelmente atrasada':'');
-    }
-  }catch(e){}
-  document.getElementById('heroMeta').innerHTML=`
-    <span class="pill">EDITAL 2025</span>
-    <span>📋 <b>${fmt(totalVagas)}</b> vagas previstas</span>
-    <span>⏱ <b>${fmt(g.business_days_elapsed)}</b> dias úteis decorridos</span>
-    <span>📣 <b>${fmt(g.convocados_hoje)}</b> convocados hoje</span>
-    <span>⚡ média <b>${fmt(g.media_diaria_mm10)}</b>/dia (10d)</span>`;
-  const meta=DATA.meta||{};
-  const sl=document.getElementById('srcLink');
-  if(meta.fonte_url){sl.href=meta.fonte_url;} if(meta.fonte_nome){sl.textContent=meta.fonte_nome;}
+/* ============ TOPO ============ */
+function renderSeal(){
+  const g=DATA.general||{}, seal=$('#seal');
+  const quando=(g.last_update||'').split(' - ')[0];
+  $('#lastUpdate').textContent=quando||'—';
+  const ts=g.generated_ts; if(!ts)return;
+  const ageMin=Math.max(0,(Date.now()/1000-ts)/60);
+  let lbl;
+  if(ageMin<2)lbl='agora';else if(ageMin<60)lbl='há '+Math.round(ageMin)+' min';
+  else if(ageMin<2880)lbl='há '+Math.round(ageMin/60)+' h';else lbl='há '+Math.round(ageMin/1440)+' d';
+  // A coleta completa roda a cada ~6 h (o agendador do GitHub atrasa ate ~2 h)
+  // e, fora isso, na hora em que o vigia ve a fonte mudar. Ate 8 h sem coleta e
+  // o normal; vermelho so quando passou de duas janelas.
+  const estado=ageMin<480?'ok':(ageMin<840?'warn':'late');
+  seal.dataset.state=estado;
+  $('#fresh').textContent='Conferido '+lbl;
+  seal.title=`Última coleta: ${quando||'—'}. A fonte oficial é vigiada a cada minuto e o painel é recalculado sempre que ela muda; sem mudança, uma coleta completa roda a cada 6 horas.`
+    +(estado==='late'?' A última coleta está mais antiga que o normal.':'');
+  const meta=DATA.meta||{}, sl=$('#srcLink');
+  if(meta.fonte_url)sl.href=meta.fonte_url;
 }
 
-function countUp(el,target,dur){
-  dur=dur||900; const t0=performance.now();
-  function step(t){const p=Math.min(1,(t-t0)/dur);const e=1-Math.pow(1-p,3);
-    el.textContent=fmt(Math.round(target*e)); if(p<1)requestAnimationFrame(step);}
-  requestAnimationFrame(step);
+/* ============ VISAO GERAL ============ */
+function renderLead(){
+  const t=M.tot;
+  $('#heroTitle').textContent=t.faltam
+    ?`${fmt(t.ocupadas)} das ${fmt(t.vagas)} vagas já estão ocupadas.`
+    :`Todas as ${fmt(t.vagas)} vagas já estão ocupadas.`;
+  let sub='';
+  if(t.faltam){
+    sub=`Faltam ${fmt(t.faltam)} ${plural(t.faltam,'vaga','vagas')}, em ${fmt(t.opcoes_com_vaga)} ${plural(t.opcoes_com_vaga,'opção','opções')}.`;
+    if(t.em_chamada)sub+=` Para ${fmt(t.em_chamada)} ${plural(t.em_chamada,'delas','delas')} já há alguém convocado, aguardando a resposta.`;
+  }else sub='Ainda podem surgir vagas por desistência até a homologação final.';
+  $('#heroSub').textContent=sub;
 }
-function renderKPIs(){
-  const g=DATA.general, totalVagas=DATA.por_cargo.reduce((s,c)=>s+c.total,0);
-  const vagasAbertas=DATA.por_cargo.reduce((s,c)=>s+c.vagas_abertas,0);
-  const pct=(g.total_contratados/totalVagas*100);
-  // variacao no dia mais recente do diario de mudancas
+
+const ESTADO_LAB=['Contratado','Aceitou, a contratar','Convocado, aguardando resposta','Vaga sem ninguém'];
+function cellsHTML(o){
+  // estados de UMA opcao, na ordem do consolidado para o que falta
+  const contr=Math.min(o.vagas||0,o.contratados||0), acc=o.ocupadas-contr, cham=o.em_chamada, ab=o.faltam-cham;
+  return [contr,acc,cham,ab];
+}
+function renderTalhao(){
+  $('#talhao').innerHTML=M.cargos.map(c=>{
+    const porEstado=[[],[],[],[]];
+    c.ops.forEach(o=>cellsHTML(o).forEach((n,s)=>{for(let i=0;i<n;i++)porEstado[s].push(o.opcao);}));
+    const cells=porEstado.map((arr,s)=>arr.map(op=>`<i class="v${s}" data-op="${esc(op)}" data-s="${s}"></i>`).join('')).join('');
+    const resumo=c.faltam?`${fmt(c.ocupadas)} de ${fmt(c.vagas)} · faltam <em>${fmt(c.faltam)}</em>`:`${fmt(c.vagas)} de ${fmt(c.vagas)} · completo`;
+    return `<div class="trow"><div class="tlab"><b>${esc(c.cargo)}</b><span>${resumo}</span></div>
+      <div class="cells" role="img" aria-label="${esc(c.cargo)}: ${c.ocupadas} de ${c.vagas} vagas ocupadas, ${c.faltam} em aberto">${cells}</div></div>`;
+  }).join('');
+}
+
+function renderStats(){
+  const g=DATA.general||{}, t=M.tot;
   const ch=DATA.mudancas||[];
   const latest=ch.reduce((m,c)=>(c.date>m?c.date:m),'');
   const dd=latest?latest.slice(8,10)+'/'+latest.slice(5,7):'';
-  const dContr=ch.filter(c=>(c.para||'').startsWith('Contratado')&&c.date===latest).length;
+  const dContr=ch.filter(c=>balde(c.para)==='contratado'&&c.date===latest).length;
   const dConv=ch.filter(c=>c.novo&&c.date===latest).length;
-  const badge=n=>n>0?`<span class="delta" title="novos em ${dd}">▲ +${n}</span> `:'';
+  const badge=n=>n>0?`<span class="delta" title="novos em ${dd}">+${n}</span>`:'';
+  const aceitaram=t.aceitaram, cham=t.aguardando;
   const k=[
-    {l:'Total convocados',num:g.total_convocados,s:`de ${fmt(totalVagas)} vagas previstas`,i:'users',c:C.blue,d:dConv},
-    {l:'Contratados',num:g.total_contratados,s:`<b>${pct.toFixed(1)}%</b> das vagas preenchidas`,i:'check',c:C.green,d:dContr},
-    {l:'Aguardando / aceitaram',num:g.total_em_processo,s:'em processo de contratação',i:'hand',c:C.cyan},
-    {l:'Taxa de desistência',v:g.pct_desistencias+'%',s:'dos convocados desistiram',i:'out',c:C.coral},
-    {l:'Vagas em aberto',num:vagasAbertas,s:'ainda a preencher',i:'target',c:C.wheat},
-    {l:'Aceite médio',v:(g.avg_days_convocado_to_aceitou!=null?g.avg_days_convocado_to_aceitou+' d':'—'),s:'da convocação ao aceite',i:'clock',c:C.violet},
+    {l:'Convocações',num:g.total_convocados,s:`para ${fmt(t.vagas)} vagas`,d:dConv},
+    {l:'Contratados',num:g.total_contratados,s:`${pct(g.total_contratados/(t.vagas||1)*100)} das vagas`,d:dContr},
+    {l:'Aceitaram, a contratar',num:aceitaram,s:'entram no próximo mês'},
+    {l:'Aguardando resposta',num:cham,s:'convocados que não responderam'},
+    {l:'Desistência',v:pct(g.pct_desistencias),s:'das convocações'},
+    {l:'Aceite médio',v:g.avg_days_convocado_to_aceitou!=null?dec(g.avg_days_convocado_to_aceitou)+' dias':'—',s:'da convocação ao aceite'},
   ];
-  document.getElementById('kpiGrid').innerHTML=k.map((x,idx)=>`
-    <div class="kpi" style="--accent:${x.c}">
-      <div class="ic">${ic(x.i)}</div>
-      <div class="lab">${x.l}</div>
-      <div class="val" data-i="${idx}">${('num' in x)?'0':x.v}</div>
-      <div class="sub">${badge(x.d||0)}${x.s}</div>
-    </div>`).join('');
-  document.querySelectorAll('#kpiGrid .val').forEach(el=>{
-    const x=k[+el.dataset.i]; if(x&&('num' in x))countUp(el,x.num);
+  $('#stats').innerHTML=k.map((x,i)=>`<div class="stat"><div class="lab">${x.l}</div>
+    <div class="val"><span data-i="${i}">${('num' in x)?(REDUCED?fmt(x.num):'0'):x.v}</span>${badge(x.d||0)}</div><div class="sub">${x.s}</div></div>`).join('');
+  if(!REDUCED)$$('#stats .val span[data-i]').forEach(el=>{const x=k[+el.dataset.i];if(x&&('num' in x))countUp(el,x.num);});
+}
+function countUp(el,target,dur=900){
+  target=+target||0; const t0=performance.now();
+  (function step(t){const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);el.textContent=fmt(Math.round(target*e));if(p<1)requestAnimationFrame(step);})(t0);
+}
+
+function opItem(o){
+  const w=o.vagas?o.ocupadas/o.vagas*100:0, wc=o.vagas?o.em_chamada/o.vagas*100:0;
+  const nome=o.subarea||o.area||('Opção '+o.opcao);
+  return `<li><button type="button" class="opbtn" data-open="${esc(o.opcao)}">
+    <span class="opname"><b>${esc(nome)}</b><small><span class="code">${esc(o.opcao)}</span>${o.area&&o.subarea?' · '+esc(o.area):''}</small></span>
+    <span class="opbar" aria-hidden="true"><i style="width:${w}%"></i>${wc?`<i class="ch" style="width:${wc}%"></i>`:''}</span>
+    <span class="opnum"><b>${fmt(o.ocupadas)}</b> de ${fmt(o.vagas)} · faltam <b class="falta">${fmt(o.faltam)}</b>${o.em_chamada?`<em class="chip-ch">${fmt(o.em_chamada)} em chamada</em>`:''}</span>
+  </button></li>`;
+}
+function renderAbertas(){
+  const blocos=M.cargos.filter(c=>c.faltam>0).map(c=>{
+    const ops=c.ops.filter(o=>o.faltam>0).sort((a,b)=>b.faltam-a.faltam||String(a.subarea).localeCompare(String(b.subarea),'pt'));
+    return `<div class="ab-cargo"><h3><span class="cdot" style="--c:${cargoCor(c.cargo)}"></span>${esc(c.cargo)}
+      <small>faltam ${fmt(c.faltam)} em ${fmt(ops.length)} ${plural(ops.length,'opção','opções')}</small></h3>
+      <ul class="oplist">${ops.map(opItem).join('')}</ul></div>`;
   });
+  $('#abertas').innerHTML=blocos.join('')||'<p class="empty">Todas as vagas do edital estão ocupadas.</p>';
+  const n=M.tot.opcoes_com_vaga, tot=M.ops.length;
+  $('#abertasHint').textContent=`${fmt(n)} de ${fmt(tot)} opções ainda têm vaga`;
 }
 
-function renderFunnel(){
-  const g=DATA.general;
-  const totalVagas=DATA.por_cargo.reduce((s,c)=>s+c.total,0);
-  mk('funnelChart',{type:'bar',data:{labels:['Vagas previstas','Convocados','Aceitaram/em contrat.','Contratados'],
-    datasets:[{data:[totalVagas,g.total_convocados,g.total_em_processo+g.total_contratados,g.total_contratados],
-      backgroundColor:[C.gray,C.blue,C.cyan,C.green],borderRadius:7,barThickness:30}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,
-      plugins:{tooltip:{callbacks:{label:c=>fmt(c.raw)+' pessoas'}}},
-      scales:{x:gridX,y:{grid:{display:false},border:{display:false}}}}});
-}
-
-function renderStatus(){
-  const ps=DATA.por_status;
-  const order=['Contratado','Aceitou','Convocado','Reconvocado','Não se manifestou','Desclassificado','Desistente'];
-  // Situações fora da lista (as variantes "subjudice", por exemplo) entram no
-  // fim em vez de sumir do gráfico — senão os percentuais saem de uma soma
-  // menor que o total de convocados.
-  const extra=Object.keys(ps).filter(s=>!order.includes(s)).sort((a,b)=>ps[b]-ps[a]);
-  const labels=[...order,...extra].filter(s=>ps[s]);
-  const vals=labels.map(s=>ps[s]), cols=labels.map(s=>corStatus(s));
-  mk('statusChart',{type:'doughnut',data:{labels,datasets:[{data:vals,backgroundColor:cols,borderColor:'#0b120c',borderWidth:3,hoverOffset:6}]},
-    options:{responsive:true,maintainAspectRatio:false,cutout:'62%',
-      plugins:{tooltip:{callbacks:{label:c=>`${c.label}: ${fmt(c.raw)}`}}}}});
-  const tot=vals.reduce((a,b)=>a+b,0);
-  document.getElementById('statusLegend').innerHTML=labels.map((s,i)=>
-    `<span><i style="background:${cols[i]}"></i>${s} · <b class="mono">${fmt(vals[i])}</b> (${(vals[i]/tot*100).toFixed(0)}%)</span>`).join('');
-}
-
-function renderOverallBars(){
-  const el=document.getElementById('overallBars');
-  el.innerHTML=DATA.por_cargo.map(c=>{
-    const pcContr=(c.contratados/c.total*100), pcProc=(c.em_contratacao/c.total*100);
-    return `<div class="prow">
-      <div class="top"><span class="nm" style="color:${CARGO_COLOR[c.cargo]||C.green}">${c.cargo}</span>
-        <span class="pc">${c.contratados} contratados · ${c.em_contratacao} em proc. · <span style="color:${C.text}">${c.pct_preenchido}% preench.</span></span></div>
-      <div class="bar stack">
-        <i style="width:${pcContr}%"></i>
-        <i class="amber" style="width:${pcProc}%"></i>
-      </div></div>`;
-  }).join('')+`<div class="legend"><span><i style="background:var(--green)"></i>Contratados</span><span><i style="background:var(--wheat)"></i>Em contratação</span><span><i style="background:var(--surface-3)"></i>Vagas em aberto</span></div>`;
-}
-
-const COTA_LABEL={'AC':'Ampla concorrência','PPP':'Pretos, pardos e indígenas','PCD':'Pessoas com deficiência','Outros':'Outros'};
-function renderCota(){
-  const el=document.getElementById('cotaBars'); if(!el)return;
-  const cotas=DATA.por_cota||[]; if(!cotas.length){el.innerHTML='<div class="empty">Sem dados de cota.</div>';return;}
-  const max=Math.max(...cotas.map(c=>c.total),1);
-  el.innerHTML=cotas.map(c=>{
-    const pcContr=(c.contratados/c.total*100);
-    return `<div class="prow">
-      <div class="top"><span class="nm">${c.cota} · <span style="color:var(--text-faint);font-weight:500">${COTA_LABEL[c.cota]||''}</span></span>
-        <span class="pc">${fmt(c.total)} convocados · <span style="color:${C.green}">${fmt(c.contratados)} contratados</span></span></div>
-      <div class="bar" style="width:${c.total/max*100}%"><i style="width:${pcContr}%"></i></div></div>`;
-  }).join('')+`<div class="legend"><span><i style="background:var(--green)"></i>Contratados</span><span><i style="background:var(--surface-3)"></i>Demais status</span></div>`;
-}
-function _diaBR(iso){const[y,m,d]=iso.split('-');return `${d}/${m}/${y}`;}
+function _diaBR(iso){const[y,m,d]=String(iso).split('-');return `${d}/${m}/${y}`;}
 function _diaLabel(iso){
   const hoje=new Date(), t=new Date(hoje.getFullYear(),hoje.getMonth(),hoje.getDate());
-  const[y,m,d]=iso.split('-').map(Number); const dt=new Date(y,m-1,d);
+  const[y,m,d]=String(iso).split('-').map(Number); const dt=new Date(y,m-1,d);
   const diff=Math.round((t-dt)/86400000);
   if(diff===0)return 'Hoje'; if(diff===1)return 'Ontem';
   const MES=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
   return `${d} de ${MES[m-1]}`;
 }
+function multiTag(n){
+  return n>1?`<span class="multi" title="Esta pessoa foi convocada ${n} vezes, em opções diferentes ou na mesma opção por listas diferentes (reserva e ampla concorrência). Cada linha é uma convocação, com situação própria.">${n} convocações</span>`:'';
+}
 function renderMudancas(){
-  const el=document.getElementById('mudancas'); if(!el)return;
-  const ch=DATA.mudancas||[]; const fonte=DATA.general.fonte_ultima_mudanca;
-  const hint=document.getElementById('mudHint');
-  if(hint)hint.textContent=fonte?('fonte mudou pela última vez em '+_diaBR(fonte)):'qualquer mudança de situação, com data e hora';
-  if(!ch.length){el.innerHTML='<div class="empty">Sem mudanças registradas ainda. A partir de agora, <b>qualquer mudança de situação</b> (convocação, aceite, contratação, desistência…) aparece aqui com data e hora.</div>';return;}
+  const el=$('#mudancas'), ch=DATA.mudancas||[], fonte=(DATA.general||{}).fonte_ultima_mudanca;
+  $('#mudHint').textContent=fonte?('a fonte mudou pela última vez em '+_diaBR(fonte)):'mudanças de situação dos últimos 7 dias';
+  if(!ch.length){el.innerHTML='<div class="empty">Nenhuma mudança de situação nos últimos 7 dias. Quando houver convocação, aceite, contratação ou desistência, ela aparece aqui com data e hora.</div>';return;}
   const groups={}; ch.forEach(c=>{(groups[c.date]=groups[c.date]||[]).push(c);});
-  const dias=Object.keys(groups).sort().reverse();
   const convs={}; (DATA.pessoas||[]).forEach(p=>{convs[p.nome]=p.convs||1;});
-  el.innerHTML=dias.map(d=>{
-    const items=groups[d];
-    const rows=items.map(i=>{
-      const cor=corStatus(i.para);
-      const loc=(!i.unidade)?`<span class="pend">aguardando localidade</span>`:i.unidade;
-      const hora=i.ts?i.ts.slice(11,16):'';
-      const trans=i.de?`<span class="mut">era ${i.de}</span>`:`<span class="mut">novo</span>`;
-      return `<tr><td><span class="st" style="--c:${cor}">${i.para}</span></td><td>${i.nome}${multiTag(convs[i.nome])}</td>
-        <td>${trans}</td><td>${i.cargo||''}</td><td class="mono">${i.opcao}</td><td>${loc}</td>
-        <td class="mono mut">${hora}</td></tr>`;}).join('');
-    return `<div class="daygroup"><div class="dayhead">${_diaLabel(d)}<span class="daycount">${items.length} mudança(s)</span></div>
-      <div class="tscroll"><table class="mudtable"><tbody>${rows}</tbody></table></div></div>`;
+  el.innerHTML=Object.keys(groups).sort().reverse().map(d=>{
+    const rows=groups[d].map(i=>{
+      const op=M.opmap[i.opcao];
+      const loc=semLocal(i.unidade)?'<span class="pend">aguardando localidade</span>':esc(i.unidade);
+      const trans=i.de?`<span class="mut">era ${esc(i.de)}</span>`:'<span class="mut">nova convocação</span>';
+      return `<div class="mud"><span class="m-st">${stChip(i.para)}</span>
+        <span class="m-nome">${esc(i.nome)}${multiTag(convs[i.nome])}</span>
+        <span class="m-de">${trans}</span>
+        <span class="m-cargo">${esc(i.cargo||'')}</span>
+        <span class="m-op"><button type="button" class="linkbtn code" data-open="${esc(i.opcao)}" title="${esc(op?op.subarea:'')}">${esc(i.opcao)}</button></span>
+        <span class="m-und">${loc}</span>
+        <span class="hora">${esc(i.ts?i.ts.slice(11,16):'')}</span></div>`;
+    }).join('');
+    return `<div class="daygroup"><div class="dayhead">${_diaLabel(d)}<span class="daycount">${groups[d].length} ${plural(groups[d].length,'mudança','mudanças')}</span></div>${rows}</div>`;
   }).join('');
 }
-function renderCargoCards(){
-  document.getElementById('cargoCards').innerHTML=DATA.por_cargo.map(c=>`
-    <div class="cargo">
-      <div class="ring" style="--p:${c.pct_preenchido}"></div>
-      <div class="tag" style="color:${CARGO_COLOR[c.cargo]}">${c.cargo}</div>
-      <div class="big">${c.pct_preenchido}%</div>
-      <div class="of">${fmt(c.contratados)} contratados de ${fmt(c.total)} vagas · ${c.pct_contratado}% efetivado</div>
-      <div class="mini">
-        <div><b>${fmt(c.em_contratacao)}</b>em contrat.</div>
-        <div><b style="color:${C.wheat}">${fmt(c.vagas_abertas)}</b>em aberto</div>
-      </div>
-    </div>`).join('');
+
+const BALDE_LAB={contratado:'Contratado',aceitou:'Aceitou, a contratar',chamada:'Convocado, aguardando resposta',
+  desistente:'Desistente',desclassificado:'Desclassificado',semresposta:'Não se manifestou',outro:'Outras situações'};
+function renderStatusBars(){
+  // agrupa as variantes da fonte ("Contratado subjudice"...) na situacao de base
+  const ps=DATA.por_status||{}, g={};
+  Object.entries(ps).forEach(([st,n])=>{const b=balde(st);(g[b]=g[b]||{n:0,vars:[]}).n+=n;if(norm(st)!==norm(BALDE_LAB[b]).split(',')[0])g[b].vars.push([st,n]);});
+  const tot=Object.values(g).reduce((a,x)=>a+x.n,0)||1;
+  $('#statusBars').innerHTML=Object.keys(g).sort((a,b)=>g[b].n-g[a].n).map(b=>{
+    const x=g[b], nota=x.vars.length?`<div class="mut" style="font-size:12px;margin-top:4px">inclui ${x.vars.map(([st,n])=>`${esc(st)} (${fmt(n)})`).join(', ')}</div>`:'';
+    return `<div class="prow"><div class="top"><span class="nm"><span class="st" style="--c:${BALDE_COR[b]}">${BALDE_LAB[b]}</span></span>
+      <span class="pc"><b>${fmt(x.n)}</b> · ${pct(x.n/tot*100)}</span></div>
+      <div class="bar"><i style="width:${x.n/tot*100}%;--c:${BALDE_COR[b]}"></i></div>${nota}</div>`;}).join('');
+}
+function renderCota(){
+  const cotas=DATA.por_cota||[];
+  if(!cotas.length){$('#cotaBars').innerHTML='<div class="empty">Sem dados de lista.</div>';return;}
+  const max=Math.max(...cotas.map(c=>c.total),1);
+  $('#cotaBars').innerHTML=cotas.map(c=>`<div class="prow">
+      <div class="top"><span class="nm">${esc(COTA_LAB[c.cota]||c.cota)}</span>
+        <span class="pc">${fmt(c.total)} convocações · <b>${fmt(c.contratados)}</b> contratados</span></div>
+      <div class="bar" style="width:${c.total/max*100}%"><i style="width:${c.contratados/(c.total||1)*100}%;--c:${C.contr}"></i></div></div>`).join('')
+    +`<div class="legend"><span><i style="background:${C.contr}"></i>Contratados</span><span><i style="background:${C.surface3}"></i>Demais situações</span></div>`;
 }
 
-function renderCargoCharts(){
-  const c=DATA.por_cargo, labels=c.map(x=>x.cargo);
-  mk('cargoStackChart',{type:'bar',data:{labels,datasets:[
-    {label:'Contratados',data:c.map(x=>x.contratados),backgroundColor:C.green,borderRadius:5,stack:'s'},
-    {label:'Em contratação',data:c.map(x=>x.em_contratacao),backgroundColor:C.wheat,borderRadius:5,stack:'s'},
-    {label:'Vagas em aberto',data:c.map(x=>x.vagas_abertas),backgroundColor:'#243726',borderRadius:5,stack:'s'}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:11,padding:14,usePointStyle:true}}},
-      scales:{x:{...gridX,stacked:true},y:{...gridY,stacked:true}}}});
-  const d=DATA.desistencias.filter(x=>x.cargo!=='Todos');
-  mk('desistChart',{type:'bar',data:{labels:d.map(x=>x.cargo),datasets:[{data:d.map(x=>x.pct),
-    backgroundColor:d.map(x=>x.pct>25?C.coral:x.pct>18?C.wheat:C.green),borderRadius:6,barThickness:42}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>{
-      const r=d[c.dataIndex];return `${r.pct}% · ${r.desistencias} de ${r.convocacoes}`;}}}},
-      scales:{x:gridX,y:{...gridY,ticks:{callback:v=>v+'%'}}}}});
+/* ============ OPCOES ACOMPANHADAS ============ */
+const PIN_KEY='embrapa:opcoes-acompanhadas';
+function getPins(){try{const a=JSON.parse(localStorage.getItem(PIN_KEY)||'[]');return Array.isArray(a)?a.filter(x=>typeof x==='string'):[];}catch(e){return [];}}
+function setPins(a){try{localStorage.setItem(PIN_KEY,JSON.stringify(a));}catch(e){}}
+function togglePin(code){
+  const p=getPins(), i=p.indexOf(code);
+  if(i>=0)p.splice(i,1);else p.push(code);
+  setPins(p); renderPins(); syncPinButtons();
+  toast(i>=0?'Você deixou de acompanhar a opção '+code:'Agora você acompanha a opção '+code+' no topo da visão geral');
+}
+const STAR='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+const STAR_O='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg>';
+function syncPinButtons(){
+  const p=getPins();
+  $$('[data-pin]').forEach(b=>{const on=p.includes(b.dataset.pin);b.setAttribute('aria-pressed',on);
+    if(b.classList.contains('star')){b.innerHTML=on?STAR:STAR_O;b.title=on?'Deixar de acompanhar':'Acompanhar esta opção';}
+    else b.innerHTML=(on?STAR:STAR_O)+(on?'Acompanhando':'Acompanhar esta opção');});
+}
+function renderPins(){
+  const host=$('#pins'), p=getPins().filter(c=>M&&M.opmap[c]);
+  if(!p.length){host.hidden=true;host.innerHTML='';return;}
+  host.hidden=false;
+  host.innerHTML=p.map(code=>{const o=M.opmap[code];
+    const sit=o.faltam?`faltam <b>${fmt(o.faltam)}</b> de ${fmt(o.vagas)}${o.em_chamada?` · ${fmt(o.em_chamada)} em chamada`:''}`:`todas as ${fmt(o.vagas)} vagas ocupadas`;
+    return `<button type="button" class="pin" data-open="${esc(code)}"><small>Você acompanha · ${esc(o.cargo)} · <span class="code">${esc(code)}</span></small>
+      <b>${esc(o.subarea||o.area||code)}</b><span>${sit}</span></button>`;}).join('');
 }
 
-function renderTimeline(){
-  const w=DATA.cumulative.weekly.convocado;
-  mk('weeklyChart',{type:'bar',data:{labels:w.map(x=>x.label.replace('2025-','').replace('2026-','')),
-    datasets:[{data:w.map(x=>x.value),backgroundColor:C.green,borderRadius:5,
-      hoverBackgroundColor:C.cyan,barPercentage:.85}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{tooltip:{callbacks:{title:i=>'Semana '+w[i[0].dataIndex].label,label:c=>fmt(c.raw)+' convocados'}}},
-      scales:{x:gridX,y:gridY}}});
-  const m=DATA.cumulative.monthly_contratados.contratados;
-  mk('monthlyChart',{type:'bar',data:{labels:m.map(x=>x.label),datasets:[{data:m.map(x=>x.value),
-    backgroundColor:C.cyan,borderRadius:6,barThickness:30}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>fmt(c.raw)+' contratações'}}},scales:{x:gridX,y:gridY}}});
-  const v=DATA.velocity;
-  mk('velocityChart',{type:'line',data:{labels:v.map(x=>x.date.slice(5)),datasets:[
-    {label:'Convocados/dia',data:v.map(x=>x.convocados),borderColor:'transparent',backgroundColor:'rgba(110,168,254,.25)',type:'bar',borderRadius:4},
-    {label:'MM5',data:v.map(x=>x.mm5),borderColor:C.green,tension:.4,pointRadius:0,borderWidth:2.5},
-    {label:'MM10',data:v.map(x=>x.mm10),borderColor:C.wheat,tension:.4,pointRadius:0,borderWidth:2,borderDash:[5,4]}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:11,padding:12,usePointStyle:true}}},scales:{x:gridX,y:gridY}}});
-  // % preenchido por mes (acumulado de contratados / vagas do edital)
-  const totV=DATA.por_cargo.reduce((s,c)=>s+c.total,0)||1;
-  let accF=0; const fillData=m.map(x=>{accF+=x.value;return +(accF/totV*100).toFixed(1);});
-  mk('fillChart',{type:'line',data:{labels:m.map(x=>x.label),datasets:[
-    {label:'% preenchido',data:fillData,borderColor:C.green,backgroundColor:'rgba(62,224,111,.12)',fill:true,tension:.35,pointRadius:3,borderWidth:2.5}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:c=>c.raw+'% das vagas preenchidas'}}},
-      scales:{x:gridX,y:{...gridY,suggestedMin:0,suggestedMax:100}}}});
+/* ============ FICHA DA OPCAO ============ */
+function openOption(code,opts){
+  opts=opts||{};
+  const o=M&&M.opmap[code];
+  if(!o){toast('Não encontrei a opção '+code);return;}
+  const gente=(M.pby[code]||[]).slice().sort((a,b)=>COTA_ORD[cotaDe(a.col)]-COTA_ORD[cotaDe(b.col)]||posDe(a.col)-posDe(b.col));
+  const ate={}; gente.forEach(p=>{const l=cotaDe(p.col),n=posDe(p.col);if(n<9999&&(!ate[l]||n>ate[l]))ate[l]=n;});
+  const [contr,acc,cham,ab]=cellsHTML(o);
+  const cells=[contr,acc,cham,ab].map((n,s)=>Array.from({length:n},()=>`<i class="v${s}" title="${ESTADO_LAB[s]}"></i>`).join('')).join('');
+  const falta=o.faltam
+    ?`Faltam <em>${fmt(o.faltam)}</em> de ${fmt(o.vagas)} ${plural(o.vagas,'vaga','vagas')}${o.em_chamada?`, ${fmt(o.em_chamada)} já em chamada`:''}.`
+    :(o.vagas?`${plural(o.vagas,'A única vaga está ocupada','Todas as '+fmt(o.vagas)+' vagas estão ocupadas')}.`:'Esta opção não tem vagas no edital.');
+  const exc=o.excedente?`<p class="mut" style="font-size:13px">${fmt(o.excedente)} ${plural(o.excedente,'pessoa ocupa','pessoas ocupam')} além das vagas do edital nesta opção (contratação extra ou decisão judicial). Isso não abre vaga em outra opção.</p>`:'';
+  const ateHTML=Object.keys(ate).length
+    ?`<div class="chamou">${Object.keys(ate).sort((a,b)=>COTA_ORD[a]-COTA_ORD[b]).map(l=>`<span>${esc(COTA_LAB[l]||l)}: até o <b>${ate[l]}º</b></span>`).join('')}</div>`
+    :'<p class="mut">Ninguém foi convocado nesta opção ainda.</p>';
+  const destaque=opts.pessoa?norm(opts.pessoa):'';
+  const linhas=gente.map(p=>{
+    const und=semLocal(p.unidade)?'<span class="pend">aguardando escolha de localidade</span>':`${esc(p.unidade)}${p.lotacao?` <span class="mut">· ${esc(p.lotacao)}</span>`:''}`;
+    const alt=p.alterado_em?`${esc(p.alterado_em.slice(8,10))}/${esc(p.alterado_em.slice(5,7))} ${esc(p.alterado_em.slice(11,16))}`:'—';
+    return `<tr${destaque&&norm(p.nome)===destaque?' class="me"':''}><td data-l="Colocação">${esc(p.col)}</td><td class="lead-cell" data-l="Nome">${esc(p.nome)}${multiTag(p.convs)}</td>
+      <td data-l="Situação">${stChip(p.status)}</td><td class="wide" data-l="Unidade">${und}</td><td data-l="Alterado em" class="mut nowrap">${alt}</td></tr>`;
+  }).join('');
+  $('#dlgCargo').innerHTML=cargoTag(o.cargo);
+  $('#dlgCode').textContent='Opção '+o.opcao;
+  $('#dlgBody').innerHTML=`<h2 id="dlgTitle">${esc(o.subarea||o.area||'Opção '+o.opcao)}</h2>
+    ${o.area&&o.subarea?`<p class="area">${esc(o.area)}</p>`:''}
+    <p class="dlg-falta">${falta}</p>
+    <div class="cells dlg-cells" role="img" aria-label="${o.ocupadas} de ${o.vagas} vagas ocupadas">${cells}</div>
+    <div class="tleg" aria-hidden="true"><span><i class="v0"></i>Contratado</span><span><i class="v1"></i>Aceitou</span><span><i class="v2"></i>Aguardando resposta</span><span><i class="v3"></i>Sem ninguém</span></div>
+    ${exc}
+    <div class="dlg-stats">
+      <div><b>${fmt(o.contratados)}</b><span>contratados</span></div>
+      <div><b>${fmt(o.em_contratacao)}</b><span>aceitaram, a contratar</span></div>
+      <div><b>${fmt(o.aguardando)}</b><span>aguardando resposta</span></div>
+      <div><b>${fmt(o.desistencias)}</b><span>desistências</span></div>
+      <div><b>${fmt(o.convocados)}</b><span>convocações no total</span></div>
+    </div>
+    <h3>Até onde a lista já andou</h3>
+    <p>Maior colocação já convocada em cada lista desta opção</p>
+    ${ateHTML}
+    <div class="dlg-actions">
+      <button type="button" class="btn" data-pin="${esc(o.opcao)}" aria-pressed="false"></button>
+      <button type="button" class="btn btn-quiet" data-copy="${esc(o.opcao)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7"/><path d="M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7"/></svg>Copiar link da opção</button>
+    </div>
+    <h3>Convocados nesta opção</h3>
+    <p>${fmt(gente.length)} ${plural(gente.length,'convocação','convocações')}, por lista e colocação</p>
+    ${gente.length?`<div class="tablewrap"><table class="rt"><thead><tr><th class="plain">Colocação</th><th class="plain">Nome</th><th class="plain">Situação</th><th class="plain">Unidade e lotação</th><th class="plain">Alterado em</th></tr></thead><tbody>${linhas}</tbody></table></div>`:''}`;
+  syncPinButtons();
+  const dlg=$('#opDlg');
+  if(!dlg.open){dlg.showModal();}
+  dlg.scrollTop=0; $('#dlgBody').scrollTop=0;
+  if(opts.hash!==false)history.replaceState(null,'','#opcao='+encodeURIComponent(code));
+  const me=dlg.querySelector('tr.me'); if(me)setTimeout(()=>me.scrollIntoView({block:'center'}),40);
 }
+$('#dlgClose').addEventListener('click',()=>$('#opDlg').close());
+$('#opDlg').addEventListener('click',e=>{if(e.target===e.currentTarget)e.currentTarget.close();});
+$('#opDlg').addEventListener('close',()=>{if(location.hash.startsWith('#opcao='))history.replaceState(null,'','#'+currentTab);});
 
-let _mapaSVG=false;
-function _greenScale(t){return `hsl(146,62%,${13+t*40}%)`;}
-const _UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA','PB','PR','PE','PI','RJ','RN','RS','RO','RR','SC','SP','SE','TO'];
-async function renderMapa(){
-  const host=document.getElementById('mapaBox'); if(!host)return;
-  if(!_mapaSVG){
-    try{
-      const txt=await (await fetch('./br.svg',{cache:'force-cache'})).text();
-      host.innerHTML=txt; _mapaSVG=true;
-      const s=host.querySelector('svg');
-      if(s){s.setAttribute('viewBox','0 0 1000 912');s.removeAttribute('width');s.removeAttribute('height');s.style.width='100%';s.style.height='auto';s.style.display='block';}
-      ['points','label_points'].forEach(id=>{const g=host.querySelector('#'+id);if(g)g.style.display='none';});
-    }catch(e){ host.innerHTML='<div class="empty">Mapa indisponível.</div>'; return; }
+/* ============ BUSCA DO TOPO ============ */
+// qCalado: ao fechar a ficha o navegador devolve o foco ao campo, e a lista de
+// sugestoes nao deve reabrir sozinha por cima da pagina.
+let qItems=[], qSel=-1, qCalado=false;
+function searchAll(q){
+  const n=norm(q); if(!n)return [];
+  const ops=M.ops.filter(o=>norm(`${o.opcao} ${o.cargo} ${o.area} ${o.subarea}`).includes(n))
+    .sort((a,b)=>(a.opcao.startsWith(n)?0:1)-(b.opcao.startsWith(n)?0:1)||b.faltam-a.faltam).slice(0,7)
+    .map(o=>({tipo:'op',code:o.opcao,t:o.subarea||o.area||o.opcao,d:`${o.cargo} · ${o.opcao} · ${o.faltam?'faltam '+o.faltam:'completa'}`}));
+  const gente=n.length>=3?(DATA.pessoas||[]).filter(p=>norm(p.nome).includes(n)).slice(0,6)
+    .map(p=>({tipo:'pessoa',code:p.opcao,nome:p.nome,t:p.nome,d:`${p.col} · ${p.opcao} · ${p.status}`})):[];
+  return [...ops,...gente];
+}
+function renderSugg(){
+  const box=$('#qList'), q=$('#q').value;
+  qItems=searchAll(q); qSel=qItems.length?0:-1;
+  if(!q.trim()){box.hidden=true;$('#q').setAttribute('aria-expanded','false');return;}
+  if(!qItems.length){box.innerHTML='<div class="grp">Nada encontrado. Tente o código de 8 dígitos ou parte do nome da subárea.</div>';}
+  else{
+    let html='', last='';
+    qItems.forEach((it,i)=>{
+      if(it.tipo!==last){html+=`<div class="grp">${it.tipo==='op'?'Opções de vaga':'Pessoas convocadas'}</div>`;last=it.tipo;}
+      html+=`<div role="option" id="qo${i}" data-i="${i}" aria-selected="${i===qSel}"><b>${esc(it.t)}</b><span>${esc(it.d)}</span></div>`;
+    });
+    box.innerHTML=html;
   }
-  const est=DATA.por_estado||[]; const by={}; let max=1;
-  est.forEach(e=>{by[e.uf]=e; if(e.total>max)max=e.total;});
-  _UFS.forEach(uf=>{
-    const path=host.querySelector('#BR'+uf); if(!path)return;
-    const e=by[uf]; const v=e?e.total:0;
-    path.style.fill = v? _greenScale(0.15+0.85*Math.sqrt(v/max)) : 'var(--surface-3)';
-    path.style.transition='fill .25s';
-    let tt=path.querySelector('title');
-    if(!tt){tt=document.createElementNS('http://www.w3.org/2000/svg','title');path.appendChild(tt);}
-    tt.textContent = e? `${e.estado}: ${e.total} convocado(s) · ${e.contratados} contratado(s)` : `${uf}: sem convocados`;
-  });
-  // Conta quem REALMENTE ficou fora do mapa. Antes contava quem estava sem
-  // unidade, e havia gente com unidade mas sem cidade — a legenda não fechava
-  // com o mapa.
-  const noMapa=est.reduce((s,e)=>s+e.total,0);
-  const semLoc=Math.max(0,(DATA.pessoas||[]).length-noMapa);
-  const top=est[0], leg=document.getElementById('mapLegend');
-  if(leg)leg.innerHTML='<span class="legbar"></span><span>menos</span><span style="flex:1"></span><span>mais convocados</span>'
-    +(top?` &nbsp;·&nbsp; líder: <b>${top.estado}</b> (${top.total})`:'')
-    +(semLoc?` &nbsp;·&nbsp; ${fmt(semLoc)} sem localidade definida`:'');
+  box.hidden=false; $('#q').setAttribute('aria-expanded','true');
+  $('#q').setAttribute('aria-activedescendant',qSel>=0?'qo'+qSel:'');
 }
-function renderUnidades(){
-  const u=DATA.por_unidade.filter(x=>x.unidade!=='Não informada'), max=u[0]?.total||1;
-  document.getElementById('unitRank').innerHTML='<h3>Todas as unidades</h3><div class="desc">'+u.length+' unidades com convocados</div>'+
-    u.map((x,i)=>`<div class="unit"><span class="rk">${i+1}</span>
-      <span class="nm"><b title="${x.unidade}">${x.unidade}</b></span>
-      <span class="ubar"><div class="bar"><i style="width:${x.total/max*100}%"></i></div></span>
-      <span class="ct">${x.total}</span></div>`).join('');
-  const t=u.slice(0,12);
-  mk('unitChart',{type:'bar',data:{labels:t.map(x=>x.unidade.replace(/ - .*/,'')),datasets:[
-    {label:'Convocados',data:t.map(x=>x.total),backgroundColor:'#243726',borderRadius:4},
-    {label:'Contratados',data:t.map(x=>x.contratados),backgroundColor:C.green,borderRadius:4}]},
-    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:11,padding:12,usePointStyle:true}}},
-      scales:{x:gridX,y:{grid:{display:false},border:{display:false}}}}});
+function pickSugg(i){
+  const it=qItems[i]; if(!it)return;
+  $('#qList').hidden=true; $('#q').setAttribute('aria-expanded','false'); qCalado=true;
+  openOption(it.code,it.tipo==='pessoa'?{pessoa:it.nome}:{});
 }
+$('#q').addEventListener('input',()=>{qCalado=false;renderSugg();});
+$('#q').addEventListener('focus',()=>{if(!qCalado&&$('#q').value.trim())renderSugg();});
+$('#q').addEventListener('pointerdown',()=>{qCalado=false;});
+$('#q').addEventListener('keydown',e=>{
+  if(e.key==='ArrowDown'||e.key==='ArrowUp'){
+    if(!qItems.length)return; e.preventDefault();
+    qSel=(qSel+(e.key==='ArrowDown'?1:-1)+qItems.length)%qItems.length;
+    $$('#qList [role=option]').forEach(el=>el.setAttribute('aria-selected',+el.dataset.i===qSel));
+    const cur=$('#qo'+qSel); if(cur)cur.scrollIntoView({block:'nearest'});
+    $('#q').setAttribute('aria-activedescendant','qo'+qSel);
+  }else if(e.key==='Enter'){ if(qSel>=0){e.preventDefault();pickSugg(qSel);} }
+  else if(e.key==='Escape'){$('#qList').hidden=true;$('#q').setAttribute('aria-expanded','false');}
+});
+$('#qList').addEventListener('pointerdown',e=>{const o=e.target.closest('[role=option]');if(o){e.preventDefault();pickSugg(+o.dataset.i);}});
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#finder')){$('#qList').hidden=true;$('#q').setAttribute('aria-expanded','false');}});
 
-function renderProjecao(){
-  const g=DATA.general, rd=DATA.remaining_days.find(x=>x.cargo==='ALL')||{};
-  const totalVagas=DATA.por_cargo.reduce((s,c)=>s+c.total,0);
-  const vagasAbertas=DATA.por_cargo.reduce((s,c)=>s+c.vagas_abertas,0);
-  const rate=g.media_diaria_mm10||1;
-  const diasEst=Math.ceil(vagasAbertas/Math.max(rate,0.5));
-  const dt=new Date(); let added=0; while(added<diasEst){dt.setDate(dt.getDate()+1);const wd=dt.getDay();if(wd!==0&&wd!==6)added++;}
-  const estDate=dt.toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'});
-  const k=[
-    {l:'Vagas restantes',v:vagasAbertas,s:`${(vagasAbertas/totalVagas*100).toFixed(0)}% do edital`,i:'target',c:C.wheat},
-    {l:'Ritmo atual',v:rate+'/dia',s:'média móvel de 10 dias',i:'bolt',c:C.green},
-    {l:'Dias úteis estimados',v:diasEst,s:'mantido o ritmo recente',i:'clock',c:C.cyan},
-    {l:'Previsão de término',v:estDate,s:'estimativa — não oficial',i:'cal',c:C.violet},
-  ];
-  document.getElementById('projKpis').innerHTML=k.map(x=>`
-    <div class="kpi" style="--accent:${x.c}"><div class="ic">${ic(x.i)}</div>
-      <div class="lab">${x.l}</div><div class="val" style="font-size:${String(x.v).length>10?'20px':'34px'}">${typeof x.v==='number'?fmt(x.v):x.v}</div>
-      <div class="sub">${x.s}</div></div>`).join('');
-  // projeção acumulada
-  const m=DATA.cumulative.monthly_contratados.contratados;
-  let acc=0; const real=m.map(x=>{acc+=x.value;return acc;});
-  const lastReal=real[real.length-1]||g.total_contratados;
-  const monthsAhead=Math.ceil(diasEst/21);
-  const projLabels=[...m.map(x=>x.label)], projData=[...real.map(()=>null)];
-  projData[real.length-1]=lastReal;
-  let p=lastReal; const perMonth=rate*21;
-  for(let i=1;i<=monthsAhead;i++){const d=new Date();d.setMonth(d.getMonth()+i);
-    projLabels.push(d.toLocaleDateString('pt-BR',{month:'2-digit',year:'2-digit'}));
-    real.push(null); p=Math.min(totalVagas,p+perMonth); projData.push(Math.round(p));}
-  mk('projChart',{type:'line',data:{labels:projLabels,datasets:[
-    {label:'Contratados (real)',data:real,borderColor:C.green,backgroundColor:'rgba(62,224,111,.12)',fill:true,tension:.35,pointRadius:3,borderWidth:2.5},
-    {label:'Projeção',data:projData,borderColor:C.wheat,borderDash:[6,5],tension:.35,pointRadius:0,borderWidth:2},
-    {label:'Meta (edital)',data:projLabels.map(()=>totalVagas),borderColor:C.gray,borderDash:[2,4],pointRadius:0,borderWidth:1.5}]},
-    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{boxWidth:11,padding:14,usePointStyle:true}}},
-      scales:{x:gridX,y:gridY}}});
-}
-/* ============ TABELA DE OPÇÕES ============ */
+/* ============ TABELA DE OPCOES ============ */
 const OP_COLS=[
-  {k:'opcao',t:'Opção',cls:'mono'},{k:'cargo',t:'Cargo'},{k:'subarea',t:'Subárea'},
-  {k:'vagas',t:'Vagas',n:1},{k:'convocados',t:'Convoc.',n:1},{k:'contratados',t:'Contrat.',n:1},
-  {k:'em_contratacao',t:'Em proc.',n:1},{k:'desistencias',t:'Desist.',n:1},{k:'pct',t:'Preench.',n:1}
+  {k:'pin',t:'<span class="sr">Acompanhar</span>',plain:1},
+  {k:'opcao',t:'Opção'},{k:'cargo',t:'Cargo'},{k:'subarea',t:'Subárea'},
+  {k:'vagas',t:'Vagas',n:1},{k:'ocupadas',t:'Ocupadas',n:1},{k:'faltam',t:'Faltam',n:1},{k:'em_chamada',t:'Em chamada',n:1},
+  {k:'convocados',t:'Convocações',n:1},{k:'desistencias',t:'Desist.',n:1},{k:'pctv',t:'Preenchido',n:1}
 ];
-let opSort={k:'pct',dir:-1};
+let opSort={k:'faltam',dir:-1};
+function sortArrow(on,dir){return `<span class="ar" aria-hidden="true">${on?(dir>0?'▲':'▼'):'↕'}</span>`;}
 function buildOpHead(){
-  document.getElementById('opHead').innerHTML=OP_COLS.map(c=>
-    `<th data-k="${c.k}" class="${c.n?'num':''} ${opSort.k===c.k?'sorted':''}">${c.t} <span class="ar">${opSort.k===c.k?(opSort.dir>0?'▲':'▼'):'↕'}</span></th>`).join('');
-  document.querySelectorAll('#opHead th').forEach(th=>th.onclick=()=>{
-    const k=th.dataset.k; if(opSort.k===k)opSort.dir*=-1; else{opSort.k=k;opSort.dir=(k==='cargo'||k==='subarea'||k==='opcao')?1:-1;}
-    buildOpHead();renderOpTable();});
+  $('#opHead').innerHTML=OP_COLS.map(c=>c.plain?`<th class="plain">${c.t}</th>`:
+    `<th class="${c.n?'num':''}" ${opSort.k===c.k?`aria-sort="${opSort.dir>0?'ascending':'descending'}"`:''}><button type="button" data-k="${c.k}">${c.t}${sortArrow(opSort.k===c.k,opSort.dir)}</button></th>`).join('');
 }
+$('#opHead').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+  if(opSort.k===k)opSort.dir*=-1;else{opSort.k=k;opSort.dir=['cargo','subarea','opcao'].includes(k)?1:-1;}
+  buildOpHead();renderOpTable();});
 function fillOpFilters(){
-  const cargos=[...new Set(DATA.opcoes.map(o=>o.cargo))].filter(Boolean).sort();
-  const areas=[...new Set(DATA.opcoes.map(o=>o.area))].filter(Boolean).sort();
-  document.getElementById('opCargo').innerHTML='<option value="">Todos os cargos</option>'+cargos.map(c=>`<option>${c}</option>`).join('');
-  document.getElementById('opArea').innerHTML='<option value="">Todas as áreas</option>'+areas.map(a=>`<option>${a}</option>`).join('');
+  const keep=id=>$('#'+id).value;
+  const cargos=[...new Set(M.ops.map(o=>o.cargo))].filter(Boolean).sort((a,b)=>cargoOrd(a)-cargoOrd(b));
+  const areas=[...new Set(M.ops.map(o=>o.area))].filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt'));
+  const c=keep('opCargo'), a=keep('opArea');
+  $('#opCargo').innerHTML='<option value="">Todos os cargos</option>'+cargos.map(x=>`<option${x===c?' selected':''}>${esc(x)}</option>`).join('');
+  $('#opArea').innerHTML='<option value="">Todas as áreas</option>'+areas.map(x=>`<option${x===a?' selected':''}>${esc(x)}</option>`).join('');
 }
 function renderOpTable(){
-  const q=document.getElementById('opSearch').value.toLowerCase().trim();
-  const fc=document.getElementById('opCargo').value, fa=document.getElementById('opArea').value, fs=document.getElementById('opStatus').value;
-  let rows=DATA.opcoes.filter(o=>{
+  const q=norm($('#opSearch').value), fc=$('#opCargo').value, fa=$('#opArea').value, fs=$('#opStatus').value, pins=getPins();
+  let rows=M.ops.map(o=>({...o,pctv:o.vagas?o.ocupadas/o.vagas*100:0})).filter(o=>{
     if(fc&&o.cargo!==fc)return false; if(fa&&o.area!==fa)return false;
-    if(fs==='open'&&!(o.vagas-o.contratados>0))return false;
-    if(fs==='full'&&o.pct<100)return false;
-    if(fs==='contracting'&&o.em_contratacao<=0)return false;
-    if(q&&!(`${o.opcao} ${o.cargo} ${o.area} ${o.subarea}`.toLowerCase().includes(q)))return false;
+    if(fs==='open'&&!(o.faltam>0))return false;
+    if(fs==='full'&&o.faltam>0)return false;
+    if(fs==='calling'&&!(o.em_chamada>0))return false;
+    if(fs==='pins'&&!pins.includes(o.opcao))return false;
+    if(q&&!norm(`${o.opcao} ${o.cargo} ${o.area} ${o.subarea}`).includes(q))return false;
     return true;});
   rows.sort((a,b)=>{const k=opSort.k;let x=a[k],y=b[k];
-    if(typeof x==='string'){x=x.toLowerCase();y=y.toLowerCase();return x<y?-opSort.dir:x>y?opSort.dir:0;}
-    return (x-y)*opSort.dir;});
-  document.getElementById('opBody').innerHTML = rows.length? rows.map(o=>{
-    const cc=CARGO_COLOR[o.cargo]||C.gray;
-    return `<tr>
-      <td class="mono"><button class="copylink" data-op="${o.opcao}" title="Copiar link desta opção">🔗</button>${o.opcao}</td>
-      <td><span class="tag-cargo" style="background:${cc}1f;color:${cc}">${o.cargo}</span></td>
-      <td title="${o.area}">${o.subarea||'—'}</td>
-      <td class="num">${o.vagas}</td><td class="num">${o.convocados}</td>
-      <td class="num" style="color:${C.green}">${o.contratados}</td>
-      <td class="num">${o.em_contratacao||'—'}</td>
-      <td class="num" style="color:${o.desistencias?C.coral:'inherit'}">${o.desistencias||'—'}</td>
-      <td class="num"><span class="minibar"><i style="width:${Math.min(o.pct,100)}%;${o.pct>=100?'background:'+C.green:''}"></i></span>${o.pct}%</td>
-    </tr>`;}).join('') : '<tr><td colspan="9" class="empty">Nenhuma opção encontrada com esses filtros.</td></tr>';
-  document.getElementById('opCount').textContent=DATA.opcoes.length+' opções de vaga';
-  const sv=rows.reduce((s,o)=>s+o.vagas,0),sc=rows.reduce((s,o)=>s+o.contratados,0);
-  document.getElementById('opTotals').textContent=`Exibindo ${rows.length} opções · ${fmt(sv)} vagas · ${fmt(sc)} contratados (${sv?(sc/sv*100).toFixed(1):0}%)`;
+    if(typeof x==='string'||typeof y==='string'){return String(x||'').localeCompare(String(y||''),'pt')*opSort.dir;}
+    return ((x||0)-(y||0))*opSort.dir||a.opcao.localeCompare(b.opcao);});
+  $('#opBody').innerHTML=rows.length?rows.map(o=>`<tr>
+      <td class="star-cell"><button type="button" class="star" data-pin="${esc(o.opcao)}" aria-pressed="false" aria-label="Acompanhar a opção ${esc(o.opcao)}"></button></td>
+      <td class="code" data-l="Opção"><button type="button" class="linkbtn code" data-open="${esc(o.opcao)}">${esc(o.opcao)}</button></td>
+      <td data-l="Cargo">${cargoTag(o.cargo)}</td>
+      <td class="lead-cell" data-l="Subárea" title="${esc(o.area)}"><button type="button" class="linkbtn" data-open="${esc(o.opcao)}">${esc(o.subarea||o.area||'—')}</button></td>
+      <td class="num" data-l="Vagas">${fmt(o.vagas)}</td>
+      <td class="num" data-l="Ocupadas">${fmt(o.ocupadas)}${o.excedente?` <span class="mut" title="${o.excedente} além das vagas do edital">+${o.excedente}</span>`:''}</td>
+      <td class="num" data-l="Faltam" style="${o.faltam?'color:var(--grain);font-weight:600':''}">${o.faltam?fmt(o.faltam):'—'}</td>
+      <td class="num" data-l="Em chamada">${o.em_chamada?fmt(o.em_chamada):'—'}</td>
+      <td class="num" data-l="Convocações">${fmt(o.convocados)}</td>
+      <td class="num" data-l="Desistências">${o.desistencias?fmt(o.desistencias):'—'}</td>
+      <td class="num nowrap" data-l="Preenchido"><span class="minibar"><i style="width:${Math.min(o.pctv,100)}%"></i></span>${Math.round(o.pctv)}%</td>
+    </tr>`).join(''):'<tr><td colspan="11" class="empty">Nenhuma opção com esses filtros. Limpe a busca ou escolha outra situação.</td></tr>';
+  syncPinButtons();
+  $('#opCount').textContent=fmt(M.ops.length)+' opções de vaga';
+  const sv=rows.reduce((s,o)=>s+(o.vagas||0),0), so=rows.reduce((s,o)=>s+o.ocupadas,0), sf=rows.reduce((s,o)=>s+o.faltam,0);
+  $('#opTotals').textContent=`${fmt(rows.length)} ${plural(rows.length,'opção','opções')} · ${fmt(sv)} vagas · ${fmt(so)} ocupadas (${pct(sv?so/sv*100:0)}) · faltam ${fmt(sf)}`;
 }
 
-/* ============ TABELA DE PESSOAS ============ */
-/* Algumas pessoas foram chamadas mais de uma vez: em opções diferentes (outro
-   cargo/área) ou na MESMA opção por duas listas de classificação — primeiro
-   pela cota, depois pela ampla concorrência, em datas diferentes. Cada chamada
-   tem situação própria: dá para estar desistente numa e contratada noutra. A
-   marca evita que o leitor ache que a linha está duplicada. */
-function multiTag(n){
-  return n>1?`<span class="multi" title="Esta pessoa foi convocada ${n} vezes — em opções diferentes ou na mesma opção por listas de classificação diferentes (cota e ampla concorrência). Cada linha é uma chamada, com situação própria.">${n} convocações</span>`:'';
+/* ============ TABELA DE CONVOCADOS ============ */
+const P_COLS=[{k:'col',t:'Colocação'},{k:'nome',t:'Nome'},{k:'cargo',t:'Cargo'},{k:'opcao',t:'Opção'},{k:'status',t:'Situação'},
+  {k:'unidade',t:'Unidade'},{k:'lotacao',t:'Lotação'},{k:'alterado_em',t:'Alterado em'}];
+let pSort={k:'alterado_em',dir:-1}, pPage=1;
+const P_SIZE=50;
+function buildPHead(){
+  $('#pHead').innerHTML=P_COLS.map(c=>`<th ${pSort.k===c.k?`aria-sort="${pSort.dir>0?'ascending':'descending'}"`:''}><button type="button" data-k="${c.k}">${c.t}${sortArrow(pSort.k===c.k,pSort.dir)}</button></th>`).join('');
 }
-let pSort={k:'status',dir:1};
-function fillPStatus(){
-  const sts=[...new Set(DATA.pessoas.map(p=>p.status))].sort();
-  document.getElementById('pStatus').innerHTML='<option value="">Qualquer status</option>'+sts.map(s=>`<option>${s}</option>`).join('');
-  document.querySelectorAll('#pTable thead th').forEach(th=>th.onclick=()=>{
-    const k=th.dataset.k; if(pSort.k===k)pSort.dir*=-1; else{pSort.k=k;pSort.dir=1;} renderPTable();});
+$('#pHead').addEventListener('click',e=>{const b=e.target.closest('button[data-k]');if(!b)return;const k=b.dataset.k;
+  if(pSort.k===k)pSort.dir*=-1;else{pSort.k=k;pSort.dir=k==='alterado_em'?-1:1;}
+  pPage=1;buildPHead();renderPTable();});
+function fillPFilters(){
+  const ps=DATA.pessoas||[], keep=id=>$('#'+id).value;
+  const cnt=k=>{const m={};ps.forEach(p=>{const v=k(p);m[v]=(m[v]||0)+1;});return m;};
+  const sts=cnt(p=>p.status), und=cnt(p=>semLocal(p.unidade)?'':p.unidade), cot=cnt(p=>cotaDe(p.col));
+  const cargos=[...new Set(ps.map(p=>p.cargo))].filter(Boolean).sort((a,b)=>cargoOrd(a)-cargoOrd(b));
+  const opt=(v,t,sel)=>`<option value="${esc(v)}"${v===sel?' selected':''}>${esc(t)}</option>`;
+  let s=keep('pCargo'); $('#pCargo').innerHTML='<option value="">Todos os cargos</option>'+cargos.map(c=>opt(c,c,s)).join('');
+  s=keep('pStatus'); $('#pStatus').innerHTML='<option value="">Qualquer situação</option>'+Object.keys(sts).sort((a,b)=>sts[b]-sts[a]).map(x=>opt(x,`${x} (${fmt(sts[x])})`,s)).join('');
+  s=keep('pCota'); $('#pCota').innerHTML='<option value="">Todas as listas</option>'+Object.keys(cot).sort((a,b)=>COTA_ORD[a]-COTA_ORD[b]).map(x=>opt(x,`${COTA_LAB[x]||x} (${fmt(cot[x])})`,s)).join('');
+  s=keep('pUnidade'); $('#pUnidade').innerHTML='<option value="">Todas as unidades</option>'
+    +(und['']?opt('__sem','Aguardando escolha de localidade ('+fmt(und[''])+')',s):'')
+    +Object.keys(und).filter(Boolean).sort((a,b)=>a.localeCompare(b,'pt')).map(x=>opt(x,x,s)).join('');
+}
+function pKey(p,k){
+  if(k==='col')return [COTA_ORD[cotaDe(p.col)],posDe(p.col)];
+  if(k==='unidade')return semLocal(p.unidade)?'￿':norm(p.unidade);
+  return norm(p[k]);
 }
 function renderPTable(){
-  const q=document.getElementById('pSearch').value.toLowerCase().trim();
-  const fs=document.getElementById('pStatus').value, lim=+document.getElementById('pLimit').value;
-  let rows=DATA.pessoas.filter(p=>{
-    if(fs&&p.status!==fs)return false;
-    if(q&&!(`${p.nome} ${p.opcao} ${p.unidade} ${p.lotacao}`.toLowerCase().includes(q)))return false;
+  const q=norm($('#pSearch').value), fc=$('#pCargo').value, fs=$('#pStatus').value, fq=$('#pCota').value, fu=$('#pUnidade').value;
+  let rows=(DATA.pessoas||[]).filter(p=>{
+    if(fc&&p.cargo!==fc)return false; if(fs&&p.status!==fs)return false;
+    if(fq&&cotaDe(p.col)!==fq)return false;
+    if(fu){if(fu==='__sem'){if(!semLocal(p.unidade))return false;}else if(p.unidade!==fu)return false;}
+    if(q){const o=M.opmap[p.opcao]||{};
+      if(!norm(`${p.nome} ${p.opcao} ${o.subarea||''} ${o.area||''} ${p.unidade} ${p.lotacao}`).includes(q))return false;}
     return true;});
-  rows.sort((a,b)=>{let x=(a[pSort.k]||'').toString().toLowerCase(),y=(b[pSort.k]||'').toString().toLowerCase();return x<y?-pSort.dir:x>y?pSort.dir:0;});
-  const total=rows.length; rows=rows.slice(0,lim);
-  document.getElementById('pBody').innerHTML= rows.length? rows.map(p=>{
-    const c=corStatus(p.status);
-    const semLoc=!p.unidade||p.unidade==='Não informada'||p.unidade==='Nao informada';
-    const und=semLoc?`<span class="pend">aguardando escolha de localidade</span>`:p.unidade;
-    const lot=semLoc?'':(p.lotacao||'—');
-    const alt=p.alterado_em?`<span title="quando detectamos a última mudança">${p.alterado_em.slice(8,10)}/${p.alterado_em.slice(5,7)} ${p.alterado_em.slice(11,16)}</span>`:'—';
-    return `<tr><td class="mono">${p.col}</td><td>${p.nome}${multiTag(p.convs)}</td><td class="mono">${p.opcao}</td>
-      <td><span class="st" style="--c:${c}">${p.status}</span></td>
-      <td>${und}</td><td>${lot}</td><td class="mono mut">${alt}</td></tr>`;}).join('')
-    : '<tr><td colspan="7" class="empty">Ninguém encontrado.</td></tr>';
-  document.getElementById('pCount').textContent=fmt(DATA.pessoas.length)+' convocados no total';
-  document.getElementById('pTotals').textContent=`${fmt(total)} resultados · exibindo ${fmt(Math.min(total,lim))}`;
+  const k=pSort.k, dir=pSort.dir;
+  rows.sort((a,b)=>{const x=pKey(a,k),y=pKey(b,k);
+    if(Array.isArray(x))return ((x[0]-y[0])||(x[1]-y[1]))*dir;
+    return (x<y?-1:x>y?1:0)*dir;});
+  const total=rows.length, pages=Math.max(1,Math.ceil(total/P_SIZE));
+  pPage=Math.min(Math.max(1,pPage),pages);
+  const vis=rows.slice((pPage-1)*P_SIZE,pPage*P_SIZE);
+  $('#pBody').innerHTML=vis.length?vis.map(p=>{
+    const o=M.opmap[p.opcao]||{};
+    const sl=semLocal(p.unidade);
+    const alt=p.alterado_em?`${esc(p.alterado_em.slice(8,10))}/${esc(p.alterado_em.slice(5,7))}/${esc(p.alterado_em.slice(2,4))} ${esc(p.alterado_em.slice(11,16))}`:'—';
+    return `<tr><td data-l="Colocação">${esc(p.col)}</td>
+      <td class="lead-cell" data-l="Nome">${esc(p.nome)}${multiTag(p.convs)}</td>
+      <td data-l="Cargo">${cargoTag(p.cargo||o.cargo)}</td>
+      <td class="wide" data-l="Opção"><button type="button" class="linkbtn code" data-open="${esc(p.opcao)}">${esc(p.opcao)}</button>${o.subarea?`<span class="subop" title="${esc(o.subarea)}">${esc(o.subarea)}</span>`:''}</td>
+      <td data-l="Situação">${stChip(p.status)}</td>
+      <td data-l="Unidade">${sl?'<span class="pend">aguardando escolha de localidade</span>':esc(p.unidade)}</td>
+      <td data-l="Lotação">${sl?'—':esc(p.lotacao||'—')}</td>
+      <td class="mut nowrap" data-l="Alterado em" title="quando o painel viu a última mudança desta convocação">${alt}</td></tr>`;}).join('')
+    :'<tr><td colspan="8" class="empty">Ninguém com esses filtros. Use "Limpar filtros" para ver a lista inteira.</td></tr>';
+  $('#pCount').textContent=fmt((DATA.pessoas||[]).length)+' convocações no total';
+  const de=total?(pPage-1)*P_SIZE+1:0, ate=Math.min(total,pPage*P_SIZE);
+  $('#pTotals').textContent=total?`${fmt(de)}–${fmt(ate)} de ${fmt(total)} ${plural(total,'convocação','convocações')}`:'0 convocações';
+  $('#pPager').innerHTML=pages>1?`<button type="button" data-pg="1" ${pPage===1?'disabled':''} aria-label="Primeira página">«</button>
+    <button type="button" data-pg="${pPage-1}" ${pPage===1?'disabled':''}>‹ Anterior</button>
+    <span>página ${pPage} de ${pages}</span>
+    <button type="button" data-pg="${pPage+1}" ${pPage===pages?'disabled':''}>Próxima ›</button>
+    <button type="button" data-pg="${pages}" ${pPage===pages?'disabled':''} aria-label="Última página">»</button>`:'';
+}
+$('#pPager').addEventListener('click',e=>{const b=e.target.closest('button[data-pg]');if(!b||b.disabled)return;pPage=+b.dataset.pg;renderPTable();
+  $('#s-convocados .tablewrap').scrollIntoView({block:'start',behavior:REDUCED?'auto':'smooth'});});
+$('#pClear').addEventListener('click',()=>{['pSearch'].forEach(id=>{$('#'+id).value='';$('#'+id).dispatchEvent(new Event('input'));});
+  ['pCargo','pStatus','pCota','pUnidade'].forEach(id=>{$('#'+id).value='';});pPage=1;renderPTable();});
+
+/* ============ CARGOS ============ */
+function renderCargos(){
+  $('#cargoCards').innerHTML=M.cargos.map(c=>{
+    const d=M.desist[norm(c.cargo)];
+    const contr=c.ops.reduce((s,o)=>s+Math.min(o.vagas||0,o.contratados||0),0);
+    const seg=[[contr,C.contr],[c.ocupadas-contr,C.aceit],[c.em_chamada,C.cham]];
+    return `<div class="cargo"><div class="tag"><span class="cdot" style="--c:${cargoCor(c.cargo)}"></span>${esc(c.cargo)}</div>
+      <div class="big">${pct(c.ocupadas/(c.vagas||1)*100)}</div>
+      <div class="of">${fmt(c.ocupadas)} de ${fmt(c.vagas)} vagas ocupadas</div>
+      <div class="bar">${seg.filter(s=>s[0]>0).map(s=>`<i style="width:${s[0]/(c.vagas||1)*100}%;--c:${s[1]}"></i>`).join('')}</div>
+      <dl>
+        <dt>Faltam</dt><dd style="color:${c.faltam?C.grain:'inherit'}">${c.faltam?`${fmt(c.faltam)} em ${fmt(c.opcoes_com_vaga)} ${plural(c.opcoes_com_vaga,'opção','opções')}`:'nenhuma'}</dd>
+        <dt>Em chamada</dt><dd>${fmt(c.em_chamada)}</dd>
+        <dt>Contratados</dt><dd>${fmt(c.contratados)}</dd>
+        <dt>Aceitaram, a contratar</dt><dd>${fmt(c.aceitaram)}</dd>
+        <dt>Desistência</dt><dd>${d?pct(d.pct):'—'}</dd>
+      </dl></div>`;
+  }).join('');
+  const labels=M.cargos.map(c=>c.cargo);
+  const contr=M.cargos.map(c=>c.ops.reduce((s,o)=>s+Math.min(o.vagas||0,o.contratados||0),0));
+  const ds=[
+    {label:'Contratado',data:contr,backgroundColor:C.contr},
+    {label:'Aceitou, a contratar',data:M.cargos.map((c,i)=>c.ocupadas-contr[i]),backgroundColor:C.aceit},
+    {label:'Em chamada',data:M.cargos.map(c=>c.em_chamada),backgroundColor:C.cham},
+    {label:'Sem ninguém',data:M.cargos.map(c=>c.faltam-c.em_chamada),backgroundColor:C.aberta}];
+  ds.forEach(d=>{d.borderRadius=4;d.borderSkipped=false;d.stack='s';d.borderColor='#121c16';d.borderWidth={right:2};d.barThickness=26;});
+  mk('cargoStackChart',{type:'bar',data:{labels,datasets:ds},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:legendBottom,tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${fmt(c.raw)}`}}},
+      scales:{x:{...gridY,stacked:true},y:{...gridX,stacked:true}}}});
+  const d=(DATA.desistencias||[]).filter(x=>x.cargo!=='Todos').sort((a,b)=>cargoOrd(a.cargo)-cargoOrd(b.cargo));
+  mk('desistChart',{type:'bar',data:{labels:d.map(x=>x.cargo),datasets:[{data:d.map(x=>x.pct),backgroundColor:C.clay,borderRadius:4,barThickness:40}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>{const r=d[c.dataIndex];return `${pct(r.pct)} · ${fmt(r.desistencias)} de ${fmt(r.convocacoes)} convocações`;}}}},
+      scales:{x:gridX,y:{...gridY,ticks:{padding:8,callback:v=>v+'%'}}}}});
 }
 
-/* ============ INIT ============ */
-function renderAll(){
-  renderHero();renderKPIs();renderMudancas();renderFunnel();renderStatus();renderOverallBars();renderCota();
-  renderCargoCards();renderCargoCharts();renderTimeline();renderUnidades();renderMapa();renderProjecao();
-  fillOpFilters();buildOpHead();renderOpTable();fillPStatus();renderPTable();
+/* ============ LINHA DO TEMPO ============ */
+function isoMonday(lbl){
+  const m=/^(\d{4})-W(\d{2})$/.exec(lbl||''); if(!m)return null;
+  const jan4=new Date(Date.UTC(+m[1],0,4)), dow=(jan4.getUTCDay()+6)%7;
+  return new Date(Date.UTC(+m[1],0,4-dow+(+m[2]-1)*7));
 }
-// tabs
-document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-  document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));
-  document.querySelectorAll('.section').forEach(x=>x.classList.remove('active'));
-  t.classList.add('active');
-  document.getElementById('s-'+t.dataset.t).classList.add('active');
-  window.scrollTo({top:0,behavior:'smooth'});
-  setTimeout(()=>Object.values(charts).forEach(c=>c.resize()),60);
-});
-// filtros
-['opSearch','opCargo','opArea','opStatus'].forEach(id=>document.getElementById(id).addEventListener('input',renderOpTable));
-['pSearch','pStatus','pLimit'].forEach(id=>document.getElementById(id).addEventListener('input',renderPTable));
-// botao "X" para limpar os campos de busca (Convocados e Vagas por Opcao)
-(function(){
-  var css=document.createElement('style');
-  css.textContent='.search .clr{position:absolute;right:10px;top:50%;transform:translateY(-50%);'+
-    'width:20px;height:20px;border:none;background:var(--surface-2);color:var(--text-faint);'+
-    'border-radius:50%;cursor:pointer;display:none;align-items:center;justify-content:center;'+
-    'font-size:16px;line-height:1;padding:0}.search .clr:hover{color:var(--text);background:var(--border-2)}'+
-    '.search.has-val .clr{display:flex}.search.has-val input{padding-right:36px}';
-  document.head.appendChild(css);
-  ['opSearch','pSearch'].forEach(function(id){
-    var inp=document.getElementById(id); if(!inp)return;
-    var wrap=inp.closest('.search'); if(!wrap)return;
-    var btn=document.createElement('button');
-    btn.type='button'; btn.className='clr'; btn.setAttribute('aria-label','Limpar'); btn.textContent='×';
-    wrap.appendChild(btn);
-    var upd=function(){wrap.classList.toggle('has-val', !!inp.value);};
-    inp.addEventListener('input',upd);
-    btn.addEventListener('click',function(){inp.value=''; upd(); inp.dispatchEvent(new Event('input')); inp.focus();});
-    upd();
-  });
-})();
-function showLoadError(msg){
-  document.querySelector('.wrap').insertAdjacentHTML('afterbegin',
-   `<div class="notice" style="border-left-color:var(--coral);margin:24px 0">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
-      <div><b>Não consegui carregar os dados (${msg}).</b><br>
-      Se você abriu o arquivo direto (file://), o navegador bloqueia a leitura do data.json.
-      Rode um servidor local na pasta <code>site/</code>:<br>
-      <code style="color:var(--green)">python -m http.server 8000</code> e abra <code>http://localhost:8000</code>.</div>
-    </div>`);
+const ddmm=d=>d?`${String(d.getUTCDate()).padStart(2,'0')}/${String(d.getUTCMonth()+1).padStart(2,'0')}`:'';
+function renderTimeline(){
+  const g=DATA.general||{};
+  $('#ritmoHint').textContent=`média de ${dec(g.media_diaria_mm10||0)} convocações por dia nos últimos 10 dias`;
+  const w=((DATA.cumulative||{}).weekly||{}).convocado||[];
+  const mondays=w.map(x=>isoMonday(x.label));
+  mk('weeklyChart',{type:'bar',data:{labels:mondays.map((d,i)=>d?ddmm(d)+'/'+String(d.getUTCFullYear()).slice(2):w[i].label),
+    datasets:[{data:w.map(x=>x.value),backgroundColor:C.leaf,borderRadius:3,barPercentage:.9,categoryPercentage:.9}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{tooltip:{callbacks:{title:i=>{const d=mondays[i[0].dataIndex];return d?'Semana de '+ddmm(d)+'/'+d.getUTCFullYear():w[i[0].dataIndex].label;},label:c=>fmt(c.raw)+' '+plural(c.raw,'convocação','convocações')}}},
+      scales:{x:{...gridX,ticks:{maxRotation:0,autoSkipPadding:14}},y:gridY}}});
+  const m=((DATA.cumulative||{}).monthly_contratados||{}).contratados||[];
+  mk('monthlyChart',{type:'bar',data:{labels:m.map(x=>x.label),datasets:[{data:m.map(x=>x.value),backgroundColor:C.contr,borderRadius:4,barThickness:24}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{tooltip:{callbacks:{label:c=>fmt(c.raw)+' '+plural(c.raw,'contratação','contratações')}}},scales:{x:gridX,y:gridY}}});
+  const v=DATA.velocity||[];
+  mk('velocityChart',{type:'bar',data:{labels:v.map(x=>x.date.slice(8,10)+'/'+x.date.slice(5,7)),datasets:[
+    {type:'bar',label:'Convocações no dia',data:v.map(x=>x.convocados),backgroundColor:'rgba(106,167,245,.45)',borderRadius:3,order:2},
+    {type:'line',label:'Média de 5 dias',data:v.map(x=>x.mm5),borderColor:C.leaf,backgroundColor:C.leaf,tension:.35,pointRadius:0,borderWidth:2,order:1},
+    {type:'line',label:'Média de 10 dias',data:v.map(x=>x.mm10),borderColor:C.grain,backgroundColor:C.grain,tension:.35,pointRadius:0,borderWidth:2,order:1}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:legendBottom,tooltip:{callbacks:{label:c=>`${c.dataset.label}: ${dec(c.raw,c.datasetIndex?1:0)}`}}},scales:{x:gridX,y:gridY}}});
+  const totV=M.tot.vagas||1; let acc=0;
+  const fill=m.map(x=>{acc+=x.value;return +(acc/totV*100).toFixed(1);});
+  mk('fillChart',{type:'line',data:{labels:m.map(x=>x.label),datasets:[{label:'% das vagas',data:fill,borderColor:C.leaf,backgroundColor:'rgba(76,193,123,.12)',
+      fill:true,tension:.3,pointRadius:3,pointBackgroundColor:C.leaf,borderWidth:2}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{tooltip:{callbacks:{label:c=>pct(c.raw)+' das vagas com contratação'}}},
+      scales:{x:gridX,y:{...gridY,suggestedMax:100,ticks:{padding:8,callback:v=>v+'%'}}}}});
 }
 
-// deep-link: #opcao=CODIGO abre a aba "Vagas por Opcao" ja filtrada
-function applyHash(){
-  const h=new URLSearchParams((location.hash||'').replace(/^#/,''));
-  const op=h.get('opcao');
-  if(op){
-    const tab=document.querySelector('.tab[data-t="opcoes"]'); if(tab)tab.click();
-    const inp=document.getElementById('opSearch'); if(inp){inp.value=op; renderOpTable();}
+/* ============ MAPA ============ */
+// O mapa entra na pagina SO se a resposta for de fato um SVG. Antes ele era
+// pedido com cache:'force-cache' e colado como veio: um 503 do GitHub Pages
+// ficou preso no cache do navegador e a pagina de erro (com <style> proprio)
+// passou a ser injetada no site, trocando o fundo e a fonte do painel inteiro.
+// A versao na URL tambem tira quem ja tinha esse 503 guardado no cache.
+const MAPA_URL='./br.svg?v=2026-12-20';
+let _mapa=null;
+async function carregarMapa(){
+  let ultimo;
+  for(let i=0;i<3;i++){
+    try{
+      const r=await fetch(MAPA_URL,{cache:i?'reload':'default'});
+      if(!r.ok)throw new Error('HTTP '+r.status);
+      const doc=new DOMParser().parseFromString(await r.text(),'image/svg+xml');
+      const svg=doc.documentElement;
+      if(!svg||svg.nodeName.toLowerCase()!=='svg'||doc.getElementsByTagName('parsererror').length)throw new Error('resposta não é SVG');
+      svg.querySelectorAll('script,style,foreignObject,#points,#label_points').forEach(n=>n.remove());
+      svg.querySelectorAll('*').forEach(el=>[...el.attributes].forEach(a=>{if(/^on/i.test(a.name))el.removeAttribute(a.name);}));
+      ['width','height','fill','stroke'].forEach(a=>svg.removeAttribute(a));
+      svg.setAttribute('viewBox','0 0 1000 912');
+      svg.setAttribute('role','img'); svg.setAttribute('aria-label','Mapa do Brasil com o número de convocações por estado');
+      return document.importNode(svg,true);
+    }catch(e){ultimo=e;if(i<2)await new Promise(r=>setTimeout(r,700*(i+1)));}
   }
+  throw ultimo;
+}
+async function renderMapa(){
+  const host=$('#mapaBox');
+  if(!_mapa){
+    try{_mapa=await carregarMapa();host.replaceChildren(_mapa);}
+    catch(e){host.innerHTML=`<div class="empty">O mapa não carregou (${esc(e.message)}). O ranking abaixo tem os mesmos números; recarregue a página para tentar de novo.</div>`;return;}
+  }
+  const est=DATA.por_estado||[]; const by={}; let max=1;
+  est.forEach(e=>{by[e.uf]=e;if(e.total>max)max=e.total;});
+  _mapa.querySelectorAll('path[id^="BR"]').forEach(path=>{
+    const uf=path.id.slice(2), e=by[uf], v=e?e.total:0;
+    path.style.fill=v?`hsl(146,${45+10*Math.sqrt(v/max)}%,${20+38*Math.sqrt(v/max)}%)`:C.surface3;
+    let tt=path.querySelector('title');
+    if(!tt){tt=document.createElementNS('http://www.w3.org/2000/svg','title');path.appendChild(tt);}
+    tt.textContent=e?`${e.estado}: ${e.total} ${plural(e.total,'convocação','convocações')} · ${e.contratados} ${plural(e.contratados,'contratado','contratados')}`:`${uf}: sem convocações`;
+  });
+  const noMapa=est.reduce((s,e)=>s+e.total,0);
+  const semLoc=Math.max(0,(DATA.pessoas||[]).length-noMapa);
+  const top=est[0];
+  $('#mapLegend').innerHTML='<span class="legbar"></span><span>menos</span><span style="flex:1"></span><span>mais convocações</span>'
+    +(top?` · maior: <b>${esc(top.estado)}</b> (${fmt(top.total)})`:'')
+    +(semLoc?` · ${fmt(semLoc)} ainda sem localidade definida`:'');
+}
+function renderUnidades(){
+  const u=(DATA.por_unidade||[]).filter(x=>!semLocal(x.unidade)), max=u[0]?.total||1;
+  $('#unitDesc').textContent=`${fmt(u.length)} unidades com convocações`;
+  $('#unitRank').innerHTML=u.map((x,i)=>`<div class="unit"><span class="rk">${i+1}</span>
+      <span class="nm" title="${esc(x.unidade)}">${esc(x.unidade)}</span>
+      <span class="bar"><i style="width:${x.total/max*100}%;--c:${C.contr}"></i></span>
+      <span class="ct">${fmt(x.total)}</span></div>`).join('');
+  const t=u.slice(0,12);
+  mk('unitChart',{type:'bar',data:{labels:t.map(x=>x.unidade.replace(/ - .*/,'')),datasets:[
+    {label:'Convocações',data:t.map(x=>x.total),backgroundColor:'#2c4436',borderRadius:3},
+    {label:'Contratados',data:t.map(x=>x.contratados),backgroundColor:C.leaf,borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:legendBottom,
+      tooltip:{callbacks:{title:i=>t[i[0].dataIndex].unidade}}},scales:{x:gridY,y:gridX}}});
+}
+
+/* ============ PROJECOES ============ */
+function renderProjecao(){
+  const g=DATA.general||{}, faltam=M.tot.faltam, totalV=M.tot.vagas||1;
+  const rate=+g.media_diaria_mm10||0;
+  // nem toda convocacao vira vaga ocupada: desconta a desistencia historica
+  const aprov=Math.max(0.05,1-(+g.pct_desistencias||0)/100);
+  const porDia=rate*aprov;
+  let dias=null, quando='—';
+  if(faltam&&porDia>0){dias=Math.ceil(faltam/porDia);const dt=new Date();dt.setDate(dt.getDate()+dias);
+    quando=dt.toLocaleDateString('pt-BR',{month:'long',year:'numeric'});}
+  else if(!faltam)quando='concluído';
+  const k=[
+    {l:'Vagas que faltam',v:fmt(faltam),s:`${pct(faltam/totalV*100)} do edital`},
+    {l:'Ritmo recente',v:dec(rate)+'/dia',s:'convocações, média de 10 dias'},
+    {l:'Viram vaga ocupada',v:pct(aprov*100,0),s:'das convocações, pela desistência'},
+    {l:'Dias até ocupar tudo',v:dias?fmt(dias):(faltam?'sem ritmo':'0'),s:dias?'dias corridos, mantido o ritmo':(faltam?'nenhuma convocação recente para medir':'todas ocupadas')},
+    {l:'Previsão de término',v:quando,s:'estimativa, não oficial'},
+  ];
+  $('#projStats').innerHTML=k.map(x=>`<div class="stat"><div class="lab">${x.l}</div><div class="val" style="${String(x.v).length>9?'font-size:20px':''}">${esc(x.v)}</div><div class="sub">${x.s}</div></div>`).join('');
+  const m=((DATA.cumulative||{}).monthly_contratados||{}).contratados||[];
+  let acc=0; const real=m.map(x=>{acc+=x.value;return acc;});
+  const labels=m.map(x=>x.label), proj=real.map(()=>null);
+  const base=M.tot.ocupadas;
+  // a projecao parte das vagas ocupadas HOJE (contratados + quem ja aceitou)
+  if(real.length){proj[real.length-1]=base;}
+  if(dias&&real.length){
+    const porMes=porDia*30, meses=Math.min(24,Math.ceil(dias/30));
+    let p=base;
+    const [mm,yy]=labels[labels.length-1].split('/').map(Number);
+    for(let i=1;i<=meses;i++){const d=new Date(2000+yy,mm-1+i,1);
+      labels.push(String(d.getMonth()+1).padStart(2,'0')+'/'+String(d.getFullYear()).slice(2));
+      real.push(null); p=Math.min(totalV,p+porMes); proj.push(Math.round(p));}
+  }
+  mk('projChart',{type:'line',data:{labels,datasets:[
+    {label:'Contratações acumuladas',data:real,borderColor:C.leaf,backgroundColor:'rgba(76,193,123,.12)',fill:true,tension:.3,pointRadius:2.5,borderWidth:2},
+    {label:'Projeção de vagas ocupadas',data:proj,borderColor:C.grain,borderDash:[6,5],tension:.3,pointRadius:0,borderWidth:2},
+    {label:'Vagas do edital',data:labels.map(()=>totalV),borderColor:C.stone,pointRadius:0,borderWidth:1}]},
+    options:{responsive:true,maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
+      plugins:{legend:legendBottom,tooltip:{callbacks:{label:c=>c.raw==null?null:`${c.dataset.label}: ${fmt(c.raw)}`}}},
+      scales:{x:gridX,y:{...gridY,suggestedMax:totalV}}}});
+}
+
+/* ============ RENDER ============ */
+// Cada bloco se desenha sozinho: um erro num grafico nao pode apagar o resto.
+function safe(nome,fn){try{const r=fn();if(r&&r.catch)r.catch(e=>console.error('[painel] '+nome,e));}catch(e){console.error('[painel] '+nome,e);}}
+// Abas com grafico so se desenham quando abertas: desenhar num painel escondido
+// deixa o canvas sem tamanho e a animacao "pula" ao aparecer. O mapa tambem so
+// e baixado por quem abre Unidades.
+const TAB_RENDER={cargos:[['cargos',()=>renderCargos()]],ritmo:[['linha',()=>renderTimeline()]],
+  unidades:[['unidades',()=>renderUnidades()],['mapa',()=>renderMapa()]],projecoes:[['projecao',()=>renderProjecao()]]};
+const sujas=new Set();
+function renderTab(t){
+  if(!DATA||!sujas.has(t))return;
+  sujas.delete(t);
+  (TAB_RENDER[t]||[]).forEach(([nome,fn])=>safe(nome,fn));
+}
+function renderAll(){
+  M=derive();
+  safe('topo',renderSeal); safe('manchete',renderLead); safe('talhao',renderTalhao); safe('numeros',renderStats);
+  safe('acompanhadas',renderPins); safe('abertas',renderAbertas); safe('mudancas',renderMudancas);
+  safe('situacao',renderStatusBars); safe('cota',renderCota);
+  safe('filtros-opcoes',fillOpFilters); safe('cab-opcoes',buildOpHead); safe('opcoes',renderOpTable);
+  safe('filtros-pessoas',fillPFilters); safe('cab-pessoas',buildPHead); safe('pessoas',renderPTable);
+  Object.keys(TAB_RENDER).forEach(t=>sujas.add(t));
+  renderTab(currentTab);
+  syncPinButtons();
+  if($('#opDlg').open){const m=/^#opcao=(.+)$/.exec(location.hash);if(m)safe('ficha',()=>openOption(decodeURIComponent(m[1]),{hash:false}));}
+}
+
+/* ============ ABAS / ENDERECO ============ */
+const TABS=['visao','opcoes','convocados','cargos','ritmo','unidades','projecoes'];
+// enderecos antigos e por extenso continuam abrindo a aba certa
+const ALIAS={overview:'visao',cargo:'cargos',timeline:'ritmo',pessoas:'convocados',projecao:'projecoes',como:'visao'};
+let currentTab='visao';
+function showTab(t,{focus=false,scroll=true}={}){
+  if(!TABS.includes(t))t='visao';
+  currentTab=t;
+  TABS.forEach(x=>{const on=x===t;const b=$('#t-'+x);b.setAttribute('aria-selected',on);b.tabIndex=on?0:-1;$('#s-'+x).hidden=!on;});
+  if(focus)$('#t-'+t).focus();
+  if(scroll)window.scrollTo({top:0,behavior:'auto'});
+  // no celular a barra de abas rola de lado: traz a aba ativa para a vista
+  const bar=$('.tabs'), r=$('#t-'+t).getBoundingClientRect(), br=bar.getBoundingClientRect();
+  if(r.left<br.left||r.right>br.right)bar.scrollLeft+=r.left-br.left-16;
+  renderTab(t);
+}
+$('#tabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(!b)return;
+  if(location.hash!=='#'+b.dataset.t)history.pushState(null,'','#'+b.dataset.t);showTab(b.dataset.t);});
+$('#tabs').addEventListener('keydown',e=>{
+  const i=TABS.indexOf(currentTab); let j=null;
+  if(e.key==='ArrowRight')j=(i+1)%TABS.length; else if(e.key==='ArrowLeft')j=(i-1+TABS.length)%TABS.length;
+  else if(e.key==='Home')j=0; else if(e.key==='End')j=TABS.length-1;
+  if(j==null)return; e.preventDefault(); history.replaceState(null,'','#'+TABS[j]); showTab(TABS[j],{focus:true,scroll:false});
+});
+function applyHash(){
+  const h=decodeURIComponent((location.hash||'').replace(/^#/,''));
+  const m=/^opcao=(.+)$/.exec(h);
+  if(m){ showTab(currentTab,{scroll:false}); if(M)openOption(m[1].trim(),{hash:false}); return; }
+  if(h==='como'){showTab('visao',{scroll:false});setTimeout(()=>$('#como').scrollIntoView(),30);return;}
+  showTab(ALIAS[h]||h||'visao');
 }
 window.addEventListener('hashchange',applyHash);
+window.addEventListener('popstate',applyHash);
 
-// copiar link direto da opcao (usa o #opcao=)
+/* ============ INTERACOES GERAIS ============ */
+document.addEventListener('click',e=>{
+  const op=e.target.closest('[data-open]'); if(op){e.preventDefault();openOption(op.dataset.open);return;}
+  const pin=e.target.closest('[data-pin]'); if(pin){e.preventDefault();togglePin(pin.dataset.pin);if($('#opStatus').value==='pins')renderOpTable();return;}
+  const cp=e.target.closest('[data-copy]'); if(cp){e.preventDefault();copyOpLink(cp.dataset.copy);}
+});
+// talhao: dica ao passar o mouse, ficha ao tocar
+const tip=$('#tip');
+function tipFor(cell){
+  const o=M.opmap[cell.dataset.op]; if(!o)return '';
+  return `<b>${esc(o.subarea||o.area||o.opcao)}</b><br>${esc(o.cargo)} · opção <span class="code">${esc(o.opcao)}</span><br>`
+    +`${ESTADO_LAB[+cell.dataset.s]} · ${o.faltam?`faltam ${fmt(o.faltam)} de ${fmt(o.vagas)}`:`${fmt(o.vagas)} de ${fmt(o.vagas)} ocupadas`}`;
+}
+let tipCell=null;
+$('#talhao').addEventListener('pointermove',e=>{
+  if(e.pointerType==='touch')return;
+  const cell=e.target.closest('.cells i[data-op]');
+  if(!cell){tip.classList.remove('on');if(tipCell){$$('#talhao .hl').forEach(x=>x.classList.remove('hl'));tipCell=null;}return;}
+  if(cell!==tipCell){
+    $$('#talhao .hl').forEach(x=>x.classList.remove('hl'));
+    $$(`#talhao i[data-op="${CSS.escape(cell.dataset.op)}"]`).forEach(x=>x.classList.add('hl'));
+    tip.innerHTML=tipFor(cell); tipCell=cell;
+  }
+  const x=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8), y=e.clientY+18+tip.offsetHeight>innerHeight?e.clientY-tip.offsetHeight-12:e.clientY+18;
+  tip.style.left=x+'px'; tip.style.top=y+'px'; tip.classList.add('on');
+});
+$('#talhao').addEventListener('pointerleave',()=>{tip.classList.remove('on');$$('#talhao .hl').forEach(x=>x.classList.remove('hl'));tipCell=null;});
+$('#talhao').addEventListener('click',e=>{const cell=e.target.closest('.cells i[data-op]');if(cell){tip.classList.remove('on');openOption(cell.dataset.op);}});
+
+// filtros
+['opSearch','opCargo','opArea','opStatus'].forEach(id=>$('#'+id).addEventListener('input',renderOpTable));
+['pSearch','pCargo','pStatus','pCota','pUnidade'].forEach(id=>$('#'+id).addEventListener('input',()=>{pPage=1;renderPTable();}));
+// botao "x" dos campos de busca
+$$('.field').forEach(f=>{
+  const inp=f.querySelector('input'), btn=f.querySelector('.clr'); if(!inp||!btn)return;
+  const upd=()=>f.classList.toggle('has-val',!!inp.value);
+  inp.addEventListener('input',upd);
+  btn.addEventListener('click',()=>{inp.value='';upd();inp.dispatchEvent(new Event('input'));inp.focus();});
+  upd();
+});
+
+function showLoadError(msg){
+  $('#main').insertAdjacentHTML('afterbegin',
+   `<div class="notice err" style="margin:24px 0">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 8v5M12 16h.01"/></svg>
+      <div><b>Os dados não carregaram (${esc(msg)}).</b> Recarregue a página em alguns instantes.
+      Se você abriu o arquivo direto do disco (file://), rode um servidor local na pasta <code>site/</code>: <code>python -m http.server 8000</code>.</div>
+    </div>`);
+  $('#heroTitle').textContent='Os dados não carregaram.';
+  $('#heroSub').textContent='Recarregue a página em alguns instantes.';
+}
+
+// copiar link direto da opcao
 function fallbackCopy(text,cb){const t=document.createElement('textarea');t.value=text;t.style.position='fixed';t.style.opacity='0';document.body.appendChild(t);t.select();try{document.execCommand('copy');cb&&cb();}catch(e){}t.remove();}
 function copyOpLink(op){
-  const url=location.origin+location.pathname+'#opcao='+op;
+  const url=location.origin+location.pathname+'#opcao='+encodeURIComponent(op);
   const done=()=>toast('Link da opção copiado');
-  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,()=>fallbackCopy(url,done));}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(url).then(done,()=>fallbackCopy(url,done));
   else fallbackCopy(url,done);
 }
-document.addEventListener('click',e=>{const b=e.target.closest('.copylink');if(b){e.preventDefault();e.stopPropagation();copyOpLink(b.dataset.op);}});
-
-// aviso discreto (toast)
 function toast(msg){
-  let el=document.getElementById('toast');
-  if(!el){el=document.createElement('div');el.id='toast';document.body.appendChild(el);}
-  el.textContent=msg; el.classList.add('show');
+  const el=$('#toast'); el.textContent=msg; el.classList.add('show');
   clearTimeout(el._t); el._t=setTimeout(()=>el.classList.remove('show'),3200);
 }
+
 // ---- notificacoes do navegador: ligadas por padrao, sem botao ----
 // O navegador so libera a permissao dentro de um gesto do usuario, entao ela e
 // pedida no primeiro clique/toque da pagina. Se for dispensada, so volta a
 // perguntar depois de 7 dias.
 const NOTIF_ASK_KEY='embrapa:notif-ask';
-function _notifAskedRecently(){
-  try{ return Date.now()-(+localStorage.getItem(NOTIF_ASK_KEY)||0) < 7*864e5; }catch(e){ return false; }
-}
+function _notifAskedRecently(){try{return Date.now()-(+localStorage.getItem(NOTIF_ASK_KEY)||0)<7*864e5;}catch(e){return false;}}
 function setupNotif(){
   if(!('Notification' in window))return;
-  if(Notification.permission!=='default')return;   // ja concedida ou ja bloqueada
+  if(Notification.permission!=='default')return;
   if(_notifAskedRecently())return;
   const evs=['pointerdown','keydown','touchstart'];
   let done=false;
   const finish=p=>{
     if(done)return; done=true;
     if(p!=='granted')return;
-    toast('Notificações ativadas 🔔');
-    try{new Notification('Painel EMBRAPA 2025 🔔',{body:'Pronto! Você será avisado aqui quando houver novas convocações ou contratações.',icon:'favicon.ico'});}catch(e){}
+    toast('Notificações ativadas');
+    try{new Notification('Painel EMBRAPA 2025',{body:'Pronto! Você será avisado aqui quando houver novas convocações ou contratações.',icon:'favicon.ico'});}catch(e){}
   };
   const ask=()=>{
     evs.forEach(ev=>document.removeEventListener(ev,ask,true));
-    try{ localStorage.setItem(NOTIF_ASK_KEY,String(Date.now())); }catch(e){}
-    try{ const r=Notification.requestPermission(finish); if(r&&r.then)r.then(finish).catch(()=>{}); }catch(e){}
+    try{localStorage.setItem(NOTIF_ASK_KEY,String(Date.now()));}catch(e){}
+    try{const r=Notification.requestPermission(finish);if(r&&r.then)r.then(finish).catch(()=>{});}catch(e){}
   };
   evs.forEach(ev=>document.addEventListener(ev,ask,true));
 }
@@ -964,19 +1473,19 @@ function notifyChange(d){
   const ch=(d&&d.mudancas)||[]; const latest=ch.reduce((m,c)=>(c.date>m?c.date:m),'');
   const hoje=ch.filter(c=>c.date===latest);
   const nc=hoje.filter(c=>c.novo).length;
-  const nk=hoje.filter(c=>(c.para||'').startsWith('Contratado')).length;
-  const outras=hoje.filter(c=>!c.novo&&!(c.para||'').startsWith('Contratado')).length;
-  let body='O painel de convocações foi atualizado.';
-  const p=[]; if(nc)p.push(nc+' nova(s) convocação(ões)'); if(nk)p.push(nk+' nova(s) contratação(ões)'); if(outras)p.push(outras+' outra(s) mudança(s)');
-  if(p.length)body=p.join(' · ');
-  try{const n=new Notification('Painel EMBRAPA 2025 🔔',{body,icon:'favicon.ico'});n.onclick=()=>window.focus();}catch(e){}
+  const nk=hoje.filter(c=>balde(c.para)==='contratado').length;
+  const outras=hoje.filter(c=>!c.novo&&balde(c.para)!=='contratado').length;
+  const p=[]; if(nc)p.push(nc+' '+plural(nc,'nova convocação','novas convocações')); if(nk)p.push(nk+' '+plural(nk,'nova contratação','novas contratações')); if(outras)p.push(outras+' '+plural(outras,'outra mudança','outras mudanças'));
+  let body=p.length?p.join(' · '):'O painel de convocações foi atualizado.';
+  const pins=getPins(), minhas=hoje.filter(c=>pins.includes(c.opcao));
+  if(minhas.length)body=`Na opção que você acompanha (${minhas[0].opcao}): ${minhas.length} ${plural(minhas.length,'mudança','mudanças')}. `+body;
+  try{const n=new Notification('Painel EMBRAPA 2025',{body,icon:'favicon.ico'});n.onclick=()=>window.focus();}catch(e){}
 }
 // assinatura do conteudo (ignora generated_ts) p/ saber se algo REAL mudou
 function _dataSig(o){
   if(!o||!o.general)return '';
   const g=o.general;
-  return [g.total_convocados,g.total_contratados,g.total_em_processo,g.pct_desistencias,
-          g.fonte_ultima_mudanca,(o.mudancas||[]).length].join('|');
+  return [g.total_convocados,g.total_contratados,g.total_em_processo,g.pct_desistencias,g.fonte_ultima_mudanca,(o.mudancas||[]).length].join('|');
 }
 // auto-atualizacao (sem F5): re-renderiza tudo SO se o dado mudou; senao so o selo
 async function checkUpdates(){
@@ -984,18 +1493,28 @@ async function checkUpdates(){
     const fresh=await loadData();
     const changed=_dataSig(fresh)!==_dataSig(DATA);
     DATA=fresh;
-    if(changed){ renderAll(); toast('Painel atualizado'); notifyChange(fresh); }
-    else { renderHero(); }
+    if(changed){renderAll();toast('Painel atualizado');notifyChange(fresh);}
+    else safe('topo',renderSeal);
   }catch(e){}
 }
-setInterval(checkUpdates,180000); // a cada 3 min
-document.addEventListener('visibilitychange',()=>{ if(!document.hidden) checkUpdates(); });
+setInterval(checkUpdates,180000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&DATA)checkUpdates();});
 setupNotif();
 
+// Chart.js vem de CDN; se a primeira cair, espera a segunda um pouco antes de desenhar.
+function chartPronto(ms=4000){
+  if(window.Chart)return Promise.resolve();
+  return new Promise(res=>{const t0=Date.now();(function w(){if(window.Chart||Date.now()-t0>ms)res();else setTimeout(w,100);})();});
+}
+
 // boot
+applyHash();
 (async()=>{
-  try{ DATA=await loadData(); renderAll(); applyHash(); }
-  catch(e){ console.error(e); showLoadError(e.message); }
+  try{
+    const [d]=await Promise.all([loadData(),chartPronto()]);
+    DATA=d; renderAll(); applyHash();
+    if(!window.Chart)console.warn('[painel] Chart.js não carregou: os gráficos ficam de fora, o resto funciona.');
+  }catch(e){console.error(e);showLoadError(e.message);}
 })();
 </script>
 </body>
